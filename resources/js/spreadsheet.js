@@ -11,6 +11,11 @@ registerAllModules();
 const LICENSE_KEY = import.meta.env.VITE_HANDSONTABLE_LICENSE_KEY || 'non-commercial-and-evaluation';
 const AUTOSAVE_DELAY_MS = 1500;
 
+// Same-origin requests carry the session cookie; Sanctum treats them as
+// stateful (first-party SPA) calls and checks the CSRF token from the page.
+// Declared before init() runs: a const used earlier throws in dev mode.
+const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content;
+
 const container = document.getElementById('spreadsheet');
 const statusEl = document.getElementById('save-status');
 const saveButton = document.getElementById('save-button');
@@ -99,10 +104,6 @@ async function init(el) {
     });
 }
 
-// Same-origin requests carry the session cookie; Sanctum treats them as
-// stateful (first-party SPA) calls and checks the CSRF token from the page.
-const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content;
-
 async function request(method, url, body) {
     let res;
     try {
@@ -117,7 +118,8 @@ async function request(method, url, body) {
             },
             body: body === undefined ? undefined : JSON.stringify(body),
         });
-    } catch {
+    } catch (error) {
+        console.error(error);
         throw new Error('Network error, will retry');
     }
 
