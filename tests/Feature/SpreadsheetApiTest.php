@@ -1,0 +1,121 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Spreadsheet;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SpreadsheetApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_cannot_use_the_api(): void
+    {
+        $this->getJson('/api/v1/spreadsheets')->assertUnauthorized();
+        $this->postJson('/api/v1/spreadsheets', ['year' => 2026])->assertUnauthorized();
+    }
+
+    public function test_index_lists_only_the_users_own_sheets_newest_year_first_without_grid(): void
+    {
+        $user = User::factory()->create();
+        Spreadsheet::factory()->for($user)->create(['year' => 2024]);
+        Spreadsheet::factory()->for($user)->create(['year' => 2026]);
+        Spreadsheet::factory()->create(['year' => 2025]); // someone else's
+
+        $this->actingAs($user)->getJson('/api/v1/spreadsheets')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.year', 2026)
+            ->assertJsonPath('data.1.year', 2024)
+            ->assertJsonMissingPath('data.0.cells');
+    }
+
+    public function test_user_can_create_a_sheet_for_a_year(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->postJson('/api/v1/spreadsheets', ['year' => 2026]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.year', 2026)
+            ->assertJsonPath('data.title', 'Tableau 2026')
+            ->assertJsonCount(Spreadsheet::DEFAULT_ROWS, 'data.cells');
+
+        $this->assertDatabaseHas('spreadsheets', ['user_id' => $user->id, 'year' => 2026]);
+    }
+
+    public function test_a_year_can_only_have_one_sheet_per_user(): void
+    {
+        $user = User::factory()->create();
+        Spreadsheet::factory()->for($user)->create(['year' => 2026]);
+
+        $this->actingAs($user)->postJson('/api/v1/spreadsheets', ['year' => 2026])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('year');
+
+        // Another user may still use the same year.
+        $this->actingAs(User::factory()->create())->postJson('/api/v1/spreadsheets', ['year' => 2026])
+            ->assertCreated();
+    }
+
+    public function test_year_is_validated(): void
+    {
+        $user = User::factory()->create();
+
+        foreach ([null, 'abc', 1899, 2101] as $year) {
+            $this->actingAs($user)->postJson('/api/v1/spreadsheets', ['year' => $year])
+                ->assertJsonValidationErrors('year');
+        }
+    }
+
+    public function test_owner_can_read_and_save_the_grid(): void
+    {
+        $sheet = Spreadsheet::factory()->create();
+        $grid = [['Month', 'Amount'], ['Jan', 1200.5], ['Feb', ''], [null, true]];
+
+        $this->actingAs($sheet->user)->putJson("/api/v1/spreadsheets/{$sheet->id}", ['cells' => $grid])
+            ->assertOk()
+            ->assertJsonPath('data.cells', [['Month', 'Amount'], ['Jan', 1200.5], ['Feb', null], [null, true]]);
+
+        $this->actingAs($sheet->user)->getJson("/api/v1/spreadsheets/{$sheet->id}")
+            ->assertOk()
+            ->assertJsonPath('data.cells.1.1', 1200.5);
+    }
+
+    public function test_grid_shape_and_cells_are_validated(): void
+    {
+        $sheet = Spreadsheet::factory()->create();
+        $this->actingAs($sheet->user);
+
+        $this->putJson("/api/v1/spreadsheets/{$sheet->id}", ['cells' => 'nope'])->assertJsonValidationErrors('cells');
+        $this->putJson("/api/v1/spreadsheets/{$sheet->id}", ['cells' => ['row']])->assertJsonValidationErrors('cells');
+        $this->putJson("/api/v1/spreadsheets/{$sheet->id}", ['cells' => [[['nested']]]])->assertJsonValidationErrors('cells');
+        $this->putJson("/api/v1/spreadsheets/{$sheet->id}", [
+            'cells' => [array_fill(0, Spreadsheet::MAX_COLS + 1, 1)],
+        ])->assertJsonValidationErrors('cells');
+    }
+
+    public function test_users_cannot_touch_someone_elses_sheet(): void
+    {
+        $sheet = Spreadsheet::factory()->create();
+        $intruder = User::factory()->create();
+        $this->actingAs($intruder);
+
+        $this->getJson("/api/v1/spreadsheets/{$sheet->id}")->assertForbidden();
+        $this->putJson("/api/v1/spreadsheets/{$sheet->id}", ['cells' => [['x']]])->assertForbidden();
+        $this->deleteJson("/api/v1/spreadsheets/{$sheet->id}")->assertForbidden();
+
+        $this->assertDatabaseHas('spreadsheets', ['id' => $sheet->id]);
+    }
+
+    public function test_owner_can_delete_a_sheet(): void
+    {
+        $sheet = Spreadsheet::factory()->create();
+
+        $this->actingAs($sheet->user)->deleteJson("/api/v1/spreadsheets/{$sheet->id}")->assertNoContent();
+
+        $this->assertModelMissing($sheet);
+    }
+}
