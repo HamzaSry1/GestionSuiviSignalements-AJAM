@@ -35,23 +35,23 @@ class UpdateSpreadsheetRequest extends FormRequest
 
             foreach ($grid as $r => $row) {
                 if (! is_array($row)) {
-                    $fail("Row {$r} must be an array.");
+                    $fail(__('Row :row must be a list of cells.', ['row' => $r + 1]));
 
                     return;
                 }
                 if (count($row) > Spreadsheet::MAX_COLS) {
-                    $fail('A row may not have more than '.Spreadsheet::MAX_COLS.' columns.');
+                    $fail(__('A row may not have more than :max columns.', ['max' => Spreadsheet::MAX_COLS]));
 
                     return;
                 }
                 foreach ($row as $c => $cell) {
                     if (! is_null($cell) && ! is_scalar($cell)) {
-                        $fail("Cell [{$r}][{$c}] must be text, a number, a boolean or empty.");
+                        $fail(__('Cell :cell must be text, a number, a boolean or empty.', ['cell' => '['.($r + 1).', '.($c + 1).']']));
 
                         return;
                     }
                     if (is_string($cell) && mb_strlen($cell) > 10000) {
-                        $fail("Cell [{$r}][{$c}] is too long.");
+                        $fail(__('Cell :cell is too long.', ['cell' => '['.($r + 1).', '.($c + 1).']']));
 
                         return;
                     }

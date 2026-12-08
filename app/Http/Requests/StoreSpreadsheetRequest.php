@@ -27,7 +27,7 @@ class StoreSpreadsheetRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'year.unique' => 'You already have a spreadsheet for this year.',
+            'year.unique' => __('You already have a spreadsheet for this year.'),
         ];
     }
 }

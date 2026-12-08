@@ -25,7 +25,7 @@ class SpreadsheetService
     {
         return $this->spreadsheets->createForUser($user, [
             'year' => $year,
-            'title' => $title ?: "Tableau {$year}",
+            'title' => $title ?: __('Spreadsheet :year', ['year' => $year]),
             'cells' => Spreadsheet::emptyGrid(),
         ]);
     }

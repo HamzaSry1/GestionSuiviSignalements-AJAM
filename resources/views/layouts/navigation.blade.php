@@ -5,21 +5,28 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('spreadsheets.index') }}">
+                    <a href="{{ route('dashboard') }}">
                         <x-application-logo class="block h-12 w-12" />
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('spreadsheets.index')" :active="request()->routeIs('spreadsheets.*')">
-                        {{ __('Spreadsheets') }}
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'spreadsheets.*')">
+                        {{ __('Dashboard') }}
                     </x-nav-link>
+                    @can('access-admin')
+                        <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
+                            {{ __('Administration') }}
+                        </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
             <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <div class="hidden sm:flex sm:items-center sm:ms-6 sm:gap-4">
+                <x-language-switcher />
+
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
@@ -67,9 +74,15 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('spreadsheets.index')" :active="request()->routeIs('spreadsheets.*')">
-                {{ __('Spreadsheets') }}
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'spreadsheets.*')">
+                {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            @can('access-admin')
+                <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
+                    {{ __('Administration') }}
+                </x-responsive-nav-link>
+            @endcan
+            <x-language-switcher class="px-4 pt-2" />
         </div>
 
         <!-- Responsive Settings Options -->

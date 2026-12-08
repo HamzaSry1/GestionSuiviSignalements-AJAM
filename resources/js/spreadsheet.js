@@ -1,9 +1,12 @@
 import Handsontable from 'handsontable';
 import { registerAllModules } from 'handsontable/registry';
+import { registerLanguageDictionary, arAR, frFR } from 'handsontable/i18n';
 import 'handsontable/styles/handsontable.min.css';
 import 'handsontable/styles/ht-theme-main.min.css';
 
 registerAllModules();
+registerLanguageDictionary(arAR);
+registerLanguageDictionary(frFR);
 
 // 'non-commercial-and-evaluation' is only for non-commercial use and evaluation,
 // and Handsontable 19+ no longer accepts it (the package is pinned to 18.1.x).
@@ -19,11 +22,12 @@ const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content;
 const container = document.getElementById('spreadsheet');
 const statusEl = document.getElementById('save-status');
 const saveButton = document.getElementById('save-button');
+const t = container ? JSON.parse(container.dataset.messages || '{}') : {};
 
 if (container) {
     init(container).catch((error) => {
         console.error(error);
-        setStatus('Could not load the spreadsheet', true);
+        setStatus(t.loadFailed, true);
     });
 }
 
@@ -35,6 +39,8 @@ async function init(el) {
         data: sheet.cells,
         themeName: 'ht-theme-main',
         licenseKey: LICENSE_KEY,
+        language: el.dataset.language,
+        layoutDirection: el.dataset.direction,
         rowHeaders: true,
         colHeaders: true,
         height: 'calc(100vh - 220px)',
@@ -50,6 +56,7 @@ async function init(el) {
         minSpareRows: 1,
         autoWrapRow: true,
         autoWrapCol: true,
+        outsideClickDeselects: false,
     });
 
     let dirty = false;
@@ -61,13 +68,13 @@ async function init(el) {
         if (!dirty || saving) return;
         saving = true;
         dirty = false;
-        setStatus('Saving…');
+        setStatus(t.saving);
         try {
             await request('PUT', url, { cells: hot.getSourceData() });
-            setStatus(dirty ? 'Unsaved changes' : 'Saved');
+            setStatus(dirty ? t.unsaved : t.saved);
         } catch (error) {
             dirty = true;
-            setStatus(error.message || 'Save failed', true);
+            setStatus(error.message || t.failed, true);
         } finally {
             saving = false;
             if (dirty) schedule();
@@ -82,7 +89,7 @@ async function init(el) {
     const markDirty = (source) => {
         if (source === 'loadData') return;
         dirty = true;
-        setStatus('Unsaved changes');
+        setStatus(t.unsaved);
         schedule();
     };
 
@@ -90,6 +97,30 @@ async function init(el) {
     for (const hook of ['afterCreateRow', 'afterRemoveRow', 'afterCreateCol', 'afterRemoveCol']) {
         hot.addHook(hook, () => markDirty(hook));
     }
+
+    const actions = {
+        'add-row': () => hot.alter('insert_row_below'),
+        'add-column': () => hot.alter('insert_col_end'),
+        'remove-rows': () => {
+            const ranges = hot.getSelectedRange();
+            if (!ranges?.length) {
+                setStatus(t.selectRows, true);
+                return;
+            }
+            // Delete bottom-up so earlier indexes stay valid.
+            const rows = new Set();
+            for (const range of ranges) {
+                const from = Math.max(0, Math.min(range.from.row, range.to.row));
+                const to = Math.max(range.from.row, range.to.row);
+                for (let r = from; r <= to; r++) rows.add(r);
+            }
+            const groups = [...rows].sort((a, b) => b - a).map((row) => [row, 1]);
+            hot.alter('remove_row', groups);
+        },
+    };
+    document.querySelectorAll('[data-action]').forEach((button) => {
+        button.addEventListener('click', () => actions[button.dataset.action]?.());
+    });
 
     saveButton?.addEventListener('click', () => { dirty = true; save(); });
     document.addEventListener('keydown', (event) => {
@@ -120,7 +151,7 @@ async function request(method, url, body) {
         });
     } catch (error) {
         console.error(error);
-        throw new Error('Network error, will retry');
+        throw new Error(t.network);
     }
 
     if (res.ok) {
@@ -129,12 +160,12 @@ async function request(method, url, body) {
     if (res.status === 422) {
         const payload = await res.json().catch(() => ({}));
         const first = Object.values(payload.errors ?? {})[0]?.[0];
-        throw new Error(first ?? 'Invalid data');
+        throw new Error(first ?? t.invalid);
     }
     if (res.status === 401 || res.status === 419) {
-        throw new Error('Session expired, please reload the page');
+        throw new Error(t.expired);
     }
-    throw new Error(`Request failed (${res.status})`);
+    throw new Error(`${t.failed} (${res.status})`);
 }
 
 function setStatus(text, isError = false) {

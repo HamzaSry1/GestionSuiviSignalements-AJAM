@@ -7,7 +7,7 @@ use App\Models\Spreadsheet;
 use App\Models\User;
 use App\Services\SpreadsheetService;
 use Mockery;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class SpreadsheetServiceTest extends TestCase
 {

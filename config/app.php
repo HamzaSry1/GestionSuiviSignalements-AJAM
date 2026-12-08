@@ -78,9 +78,18 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'fr'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+
+    /*
+    | Locales a user can switch to. "dir" drives the <html dir> attribute and
+    | "handsontable" the grid's language pack.
+    */
+    'available_locales' => [
+        'fr' => ['name' => 'Français', 'dir' => 'ltr', 'handsontable' => 'fr-FR'],
+        'ar' => ['name' => 'العربية', 'dir' => 'rtl', 'handsontable' => 'ar-AR'],
+    ],
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
