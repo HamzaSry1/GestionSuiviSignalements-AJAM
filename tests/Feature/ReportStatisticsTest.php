@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\OrganizationUnit;
+use App\Models\Report;
+use App\Models\ReportOutcome;
 use App\Models\Spreadsheet;
 use App\Models\SpreadsheetSubmission;
 use App\Models\User;
+use App\Services\ReportExtractor;
 use App\Services\ReportStatisticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,7 +17,7 @@ class ReportStatisticsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const HEADER = [ReportStatisticsService::OUTCOME_HEADER, 'الجهاز المعني بها', 'موضوع الشكاية'];
+    private const HEADER = ['المآل المقترح تخصيصه للشكاية', 'الجهاز المعني بها', 'موضوع الشكاية', 'تاريخ التوصل بها', 'مراجع الشكاية'];
 
     public function test_only_admins_can_open_the_report_statistics(): void
     {
@@ -23,64 +26,92 @@ class ReportStatisticsTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())->get('/admin/reports')->assertOk()->assertSee('Statistiques des signalements');
     }
 
-    public function test_a_report_is_a_filled_row_below_the_header_and_outcomes_are_counted(): void
+    public function test_filled_rows_below_the_header_become_typed_reports(): void
     {
-        $analysis = app(ReportStatisticsService::class)->analyse([
-            ['Liste 2025', null, null],
+        $reports = app(ReportExtractor::class)->extract([
+            ['Liste 2025', null, null, null, null],
             self::HEADER,
-            ['حفظ الشكاية', 'جماعة', 'موضوع'],
-            [null, null, null],
-            [' حفظ  الشكاية ', 'جماعة', 'موضوع'],
-            ['', 'جماعة', 'موضوع'],
-            ['تعميق البحث', null, null],
+            ['حفظ الشكاية', 'جماعة', 'موضوع', '03/01/2025', 'ش/2025/0001'],
+            [null, null, null, null, null],
+            [' حفظ  الشكاية ', 'جماعة', 'موضوع', '45657', null],
+            ['', 'جماعة', 'موضوع', 'bientôt', null],
         ]);
 
-        $this->assertSame(4, $analysis['reports']);
-        $this->assertSame(['حفظ الشكاية' => 2, 'Non renseigné' => 1, 'تعميق البحث' => 1], $analysis['outcomes']);
+        $this->assertCount(3, $reports);
+        $this->assertSame([3, 5, 6], array_column($reports, 'row_number'));
+        $this->assertSame(['حفظ الشكاية', 'حفظ الشكاية', null], array_column($reports, 'outcome'));
+        $this->assertSame(['2025-01-03', '2024-12-31', null], array_column($reports, 'received_on'));
+        $this->assertSame('ش/2025/0001', $reports[0]['reference']);
+        $this->assertSame('موضوع', $reports[0]['values']['موضوع الشكاية']);
     }
 
-    public function test_without_the_outcome_column_the_first_filled_row_is_the_header(): void
+    public function test_without_known_headers_the_first_filled_row_is_the_header(): void
     {
-        $analysis = app(ReportStatisticsService::class)->analyse([[null], ['Objet', 'Date'], ['a', '01/01/2025'], ['b', null]]);
+        $reports = app(ReportExtractor::class)->extract([[null], ['Objet', null], ['a', '01/01/2025'], ['b', null]]);
 
-        $this->assertSame(2, $analysis['reports']);
-        $this->assertNull($analysis['outcomes']);
+        $this->assertCount(2, $reports);
+        $this->assertNull($reports[0]['outcome']);
+        $this->assertSame(['Objet' => 'a', 'B' => '01/01/2025'], $reports[0]['values']);
     }
 
-    public function test_report_counts_latest_submissions_per_unit_and_year(): void
+    public function test_submitting_stores_the_reports_and_their_outcomes_once(): void
+    {
+        $sheet = Spreadsheet::factory()->create(['cells' => [self::HEADER, ['حفظ الشكاية', 'a', 'b', null, null], ['حفظ الشكاية', 'c', 'd', null, null]]]);
+
+        $this->actingAs($sheet->user)->postJson("/api/v1/spreadsheets/{$sheet->id}/submissions")->assertCreated();
+        $this->actingAs($sheet->user)->postJson("/api/v1/spreadsheets/{$sheet->id}/submissions")->assertCreated();
+
+        $this->assertSame(1, ReportOutcome::query()->count());
+        $this->assertSame(4, Report::query()->count());
+        $this->assertSame(2, Report::query()->current()->count());
+        $this->assertSame(2, $sheet->user->reports()->whereIn('spreadsheet_submission_id', [$sheet->latestSubmission()->value('id')])->count());
+
+        // Deleting the spreadsheet deletes its submissions and their reports.
+        $sheet->delete();
+        $this->assertSame(0, Report::query()->count());
+    }
+
+    public function test_the_command_extracts_reports_of_existing_submissions(): void
+    {
+        SpreadsheetSubmission::factory()->create(['cells' => [self::HEADER, ['تعميق البحث', 'x', 'y', null, null]]]);
+
+        $this->artisan('app:extract-reports')->expectsOutputToContain('1 reports extracted from 1 submissions')->assertSuccessful();
+        $this->artisan('app:extract-reports')->assertSuccessful();
+
+        $this->assertSame(1, Report::query()->count());
+        $this->assertSame('تعميق البحث', Report::query()->sole()->outcome->label);
+    }
+
+    public function test_report_groups_current_reports_per_unit_outcome_and_year(): void
     {
         $chamber = OrganizationUnit::factory()->chamber()->create();
         $court = OrganizationUnit::factory()->create();
-        $this->submit($chamber, 2025, [self::HEADER, ['حفظ الشكاية', 'x', 'y'], ['تعميق البحث', 'x', 'y']]);
-        $sheet = $this->submit($court, 2025, [self::HEADER, ['حفظ الشكاية', 'x', 'y']]);
+        $this->submit($chamber, 2025, [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null], ['تعميق البحث', 'x', 'y', null, null]]);
+        $sheet = $this->submit($court, 2025, [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null]]);
         // A newer submission of the same sheet replaces the older one.
-        SpreadsheetSubmission::factory()->for($sheet)->create([
-            'organization_unit_id' => $court->id,
-            'cells' => [self::HEADER, ['حفظ الشكاية', 'x', 'y'], ['حفظ الشكاية', 'x', 'y'], ['حفظ الشكاية', 'x', 'y']],
-        ]);
-        $this->submit($court, 2024, [self::HEADER, ['تعميق البحث', 'x', 'y']]);
+        $this->storeSubmission($sheet, $court, [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null], ['حفظ الشكاية', 'x', 'y', null, null], [null, 'x', 'y', null, null]]);
+        $this->submit($court, 2024, [self::HEADER, ['تعميق البحث', 'x', 'y', null, null]]);
         // Drafts never count.
-        Spreadsheet::factory()->create(['year' => 2025, 'cells' => [self::HEADER, ['حفظ الشكاية', 'x', 'y']]]);
+        Spreadsheet::factory()->create(['year' => 2025, 'cells' => [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null]]]);
 
         $report = app(ReportStatisticsService::class)->report();
-        $chambers = $report['groups']['chamber'];
         $courts = $report['groups']['regional_court'];
 
         $this->assertSame(6, $report['total']);
         $this->assertSame([2025, 2024], $report['years']);
-        $this->assertSame(2, $chambers['total']);
+        $this->assertSame(2, $report['groups']['chamber']['total']);
         $this->assertSame(4, $courts['total']);
-        $this->assertSame(['حفظ الشكاية' => 3, 'تعميق البحث' => 1], $courts['outcomes']);
+        $this->assertSame(['حفظ الشكاية' => 2, 'تعميق البحث' => 1, 'Non renseigné' => 1], $courts['outcomes']);
 
         $courtsIn2025 = app(ReportStatisticsService::class)->report(2025)['groups']['regional_court'];
         $this->assertSame(3, $courtsIn2025['total']);
-        $this->assertSame(['حفظ الشكاية' => 3], $courtsIn2025['units']->firstWhere('unit.id', $court->id)['outcomes']);
+        $this->assertEquals(['حفظ الشكاية' => 2, 'Non renseigné' => 1], $courtsIn2025['units']->firstWhere('unit.id', $court->id)['outcomes']);
     }
 
     public function test_page_shows_units_and_outcomes(): void
     {
         $chamber = OrganizationUnit::factory()->chamber()->create(['name_fr' => 'Chambre 3']);
-        $this->submit($chamber, 2025, [self::HEADER, ['حفظ الشكاية', 'x', 'y']]);
+        $this->submit($chamber, 2025, [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null]]);
 
         $this->actingAs(User::factory()->admin()->create())
             ->get('/admin/reports?year=2025')
@@ -97,8 +128,17 @@ class ReportStatisticsTest extends TestCase
     {
         $user = User::factory()->create(['organization_unit_id' => $unit->id]);
         $sheet = Spreadsheet::factory()->for($user)->create(['year' => $year, 'cells' => $cells]);
-        SpreadsheetSubmission::factory()->for($sheet)->create(['organization_unit_id' => $unit->id, 'cells' => $cells]);
+        $this->storeSubmission($sheet, $unit, $cells);
 
         return $sheet;
+    }
+
+    /**
+     * @param  array<int, array<int, mixed>>  $cells
+     */
+    private function storeSubmission(Spreadsheet $sheet, OrganizationUnit $unit, array $cells): void
+    {
+        $submission = SpreadsheetSubmission::factory()->for($sheet)->create(['organization_unit_id' => $unit->id, 'cells' => $cells]);
+        app(ReportExtractor::class)->store($submission);
     }
 }

@@ -9,11 +9,15 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Sends a user's spreadsheet to the administration as a frozen snapshot.
- * The live sheet stays editable; admins only ever read submissions.
+ * The live sheet stays editable; admins only ever read submissions. Its filled
+ * rows are stored as reports in the same transaction.
  */
 class SpreadsheetSubmissionService
 {
-    public function __construct(private readonly SpreadsheetFormatting $formatting) {}
+    public function __construct(
+        private readonly SpreadsheetFormatting $formatting,
+        private readonly ReportExtractor $reports,
+    ) {}
 
     public function submit(Spreadsheet $spreadsheet): SpreadsheetSubmission
     {
@@ -29,6 +33,7 @@ class SpreadsheetSubmissionService
             $submission->user()->associate($spreadsheet->user_id);
             $submission->organizationUnit()->associate($spreadsheet->user->organization_unit_id);
             $submission->save();
+            $this->reports->store($submission);
 
             return $submission;
         });

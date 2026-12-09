@@ -75,4 +75,14 @@ class OrganizationUnit extends Model
     {
         return $this->hasMany(SpreadsheetSubmission::class);
     }
+
+    /**
+     * Reports submitted from this unit.
+     *
+     * @return HasManyThrough<Report, SpreadsheetSubmission, $this>
+     */
+    public function reports(): HasManyThrough
+    {
+        return $this->hasManyThrough(Report::class, SpreadsheetSubmission::class);
+    }
 }

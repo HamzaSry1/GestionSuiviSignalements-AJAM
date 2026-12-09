@@ -1,6 +1,5 @@
 {
     ":count reports come from users without a chamber or regional court and are not shown below.": ":count تبليغًا صادرة عن مستخدمين غير منتسبين لغرفة أو مجلس جهوي، ولا تظهر أدناه.",
-    ":count submitted spreadsheets have no column \":column\", so they are left out of section 2.": ":count جدولًا مُرسلًا لا يتضمن عمود «:column»، لذلك لم تُحتسب في القسم 2.",
     ":name now belongs to :unit.": "أصبح :name تابعًا لـ :unit.",
     "A new verification link has been sent to the email address you provided during registration.": "تم إرسال رابط تحقق جديد إلى البريد الإلكتروني الذي أدخلته عند التسجيل.",
     "A new verification link has been sent to your email address.": "تم إرسال رابط تحقق جديد إلى بريدك الإلكتروني.",

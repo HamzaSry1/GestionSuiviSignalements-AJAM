@@ -42,13 +42,10 @@
                 @endforeach
             </dl>
 
-            @if ($report['unassigned'] || $report['without_outcome_column'])
+            @if ($report['unassigned'])
                 <div class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-600/20 space-y-1">
                     @if ($report['unassigned'])
                         <p>{{ __(':count reports come from users without a chamber or regional court and are not shown below.', ['count' => $report['unassigned']]) }}</p>
-                    @endif
-                    @if ($report['without_outcome_column'])
-                        <p>{{ __(':count submitted spreadsheets have no column ":column", so they are left out of section 2.', ['count' => $report['without_outcome_column'], 'column' => \App\Services\ReportStatisticsService::OUTCOME_HEADER]) }}</p>
                     @endif
                 </div>
             @endif
