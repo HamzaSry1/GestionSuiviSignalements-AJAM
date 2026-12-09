@@ -45,13 +45,7 @@
 
     <div class="py-6">
         <div class="max-w-full mx-auto sm:px-6 lg:px-8">
-            <div class="relative rounded-xl bg-white shadow-sm ring-1 ring-gray-100">
-                <div id="drop-overlay" aria-hidden="true"
-                     class="pointer-events-none absolute inset-0 z-40 hidden flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-green-600 bg-green-50/90 text-center">
-                    <svg class="h-10 w-10 text-green-700" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m-4-4 4 4 4-4" /><path d="M3.5 13.5v1.75c0 .97.78 1.75 1.75 1.75h9.5c.97 0 1.75-.78 1.75-1.75V13.5" /></svg>
-                    <p class="text-lg font-semibold text-green-900">{{ __('Drop your Excel or CSV file here') }}</p>
-                    <p class="text-sm text-green-800">{{ __('Its content will replace the content of this spreadsheet.') }}</p>
-                </div>
+            <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-100">
                 <x-spreadsheet-toolbar class="relative z-20" />
                 <div class="relative z-0 isolate p-2">
                     <x-spreadsheet-grid

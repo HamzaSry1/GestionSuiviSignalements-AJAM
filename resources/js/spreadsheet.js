@@ -5,7 +5,6 @@ import 'handsontable/styles/handsontable.min.css';
 import 'handsontable/styles/ht-theme-main.min.css';
 import '../css/spreadsheet.css';
 import { appConfirm } from './confirm-dialog';
-import { ImportError, readSpreadsheetFile } from './spreadsheet-import';
 import {
     activeClassNames,
     activeGroupClass,
@@ -26,10 +25,6 @@ registerLanguageDictionary(frFR);
 // For commercial use, buy a license and set VITE_HANDSONTABLE_LICENSE_KEY in .env.
 const LICENSE_KEY = import.meta.env.VITE_HANDSONTABLE_LICENSE_KEY || 'non-commercial-and-evaluation';
 const AUTOSAVE_DELAY_MS = 1500;
-const MAX_ROWS = 2000;
-const MAX_COLS = 200;
-const MIN_ROWS = 50;
-const MIN_COLS = 26;
 
 // Same-origin requests carry the session cookie; Sanctum treats them as
 // stateful (first-party SPA) calls and checks the CSRF token from the page.
@@ -173,94 +168,6 @@ async function init(el) {
             event.stopImmediatePropagation();
             runCommand('toggle', name);
         }
-    });
-
-    // Import: a dropped file or one picked with the toolbar's Import button.
-    const importFile = async (file) => {
-        if (!file) return;
-
-        let imported;
-        try {
-            setStatus(t.importing, 'busy');
-            imported = await readSpreadsheetFile(file);
-        } catch (error) {
-            console.error(error);
-            setStatus(error instanceof ImportError && error.message === 'unsupported' ? t.importUnsupported : t.importInvalid, 'error');
-            return;
-        }
-
-        const { cells, merges } = imported;
-        const width = Math.max(0, ...cells.map((row) => row.length));
-        if (!cells.length || !width) {
-            setStatus(t.importEmpty, 'error');
-            return;
-        }
-        if (cells.length > MAX_ROWS || width > MAX_COLS) {
-            setStatus(t.importTooLarge, 'error');
-            return;
-        }
-
-        const hasContent = hot.getSourceData().some((row) => row.some((value) => value !== null && value !== ''));
-        if (hasContent) {
-            const confirmed = await appConfirm({
-                title: t.importTitle,
-                message: t.importMessage.replace(':file', file.name),
-                confirmLabel: t.importLabel,
-            });
-            if (!confirmed) {
-                setStatus(dirty ? t.unsaved : t.saved, dirty ? 'busy' : 'ok');
-                return;
-            }
-        }
-
-        // Keep the usual spare room around the imported data.
-        const rows = Math.min(MAX_ROWS, Math.max(cells.length + 1, MIN_ROWS));
-        const cols = Math.min(MAX_COLS, Math.max(width, MIN_COLS));
-        const grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => cells[r]?.[c] ?? null));
-
-        hot.loadData(grid);
-        hot.updateSettings({ mergeCells: merges.length ? merges : true, fixedRowsTop: 0, fixedColumnsStart: 0 });
-        hot.render();
-        markDirty('import');
-        refreshToolbar();
-        await save();
-        if (!dirty) setStatus(t.imported.replace(':file', file.name), 'ok');
-    };
-
-    const importInput = document.getElementById('import-input');
-    document.getElementById('import-button')?.addEventListener('click', () => importInput?.click());
-    importInput?.addEventListener('change', () => {
-        importFile(importInput.files[0]);
-        importInput.value = '';
-    });
-
-    const dropOverlay = document.getElementById('drop-overlay');
-    const hasFiles = (event) => [...(event.dataTransfer?.types ?? [])].includes('Files');
-    let dragDepth = 0;
-    const showOverlay = (visible) => {
-        dropOverlay?.classList.toggle('hidden', !visible);
-        dropOverlay?.classList.toggle('flex', visible);
-    };
-    window.addEventListener('dragenter', (event) => {
-        if (!hasFiles(event)) return;
-        event.preventDefault();
-        dragDepth++;
-        showOverlay(true);
-    });
-    window.addEventListener('dragover', (event) => {
-        if (hasFiles(event)) event.preventDefault();
-    });
-    window.addEventListener('dragleave', (event) => {
-        if (!hasFiles(event)) return;
-        dragDepth = Math.max(0, dragDepth - 1);
-        if (dragDepth === 0) showOverlay(false);
-    });
-    window.addEventListener('drop', (event) => {
-        if (!hasFiles(event)) return;
-        event.preventDefault();
-        dragDepth = 0;
-        showOverlay(false);
-        importFile(event.dataTransfer.files[0]);
     });
 
     document.addEventListener('keydown', (event) => {

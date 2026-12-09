@@ -25,15 +25,6 @@
 
     {!! $divider !!}
 
-    <button type="button" id="import-button" title="{{ __('Import an Excel or CSV file (or drop it on the grid)') }}"
-            class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600">
-        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10m-4-4 4 4 4-4" /><path d="M3.5 13.5v1.75c0 .97.78 1.75 1.75 1.75h9.5c.97 0 1.75-.78 1.75-1.75V13.5" /></svg>
-        {{ __('Import') }}
-    </button>
-    <input type="file" id="import-input" class="hidden" accept=".xlsx,.xlsm,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-
-    {!! $divider !!}
-
     <select data-cmd="size" class="{{ $select }} w-28" title="{{ __('Font size') }}" aria-label="{{ __('Font size') }}">
         <option value="ht-fs-sm">{{ __('Small') }}</option>
         <option value="" selected>{{ __('Normal') }}</option>
