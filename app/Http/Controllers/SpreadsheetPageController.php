@@ -22,25 +22,16 @@ class SpreadsheetPageController extends Controller
     public function __construct(private readonly SpreadsheetService $service) {}
 
     /**
-     * The user's dashboard: their spreadsheets, one per year.
-     */
-    /**
-     * The user's spreadsheets; administrators get a welcome page with quick access to their sections instead.
+     * The user's spreadsheets, one per year; administrators get their welcome page instead.
      */
     public function index(Request $request): View
     {
         $user = $request->user();
         if ($user->can('access-admin')) {
-            return view('admin.home', [
-                'user' => $user,
-                'unread' => $user->unreadNotifications()->count(),
-                'submissions' => SpreadsheetSubmission::query()->count(),
-                'users' => User::query()->count(),
-                'reports' => Report::query()->current()->count(),
-            ]);
+            return $this->adminHome($user);
         }
 
-        $spreadsheets = $this->service->listFor($request->user());
+        $spreadsheets = $this->service->listFor($user);
 
         return view('spreadsheets.index', [
             'spreadsheets' => $spreadsheets,
@@ -85,6 +76,20 @@ class SpreadsheetPageController extends Controller
         $this->service->delete($spreadsheet);
 
         return redirect()->route('dashboard')->with('status', __('Spreadsheet deleted.'));
+    }
+
+    /**
+     * Welcome page of the administrators, with a figure on each quick-access card.
+     */
+    private function adminHome(User $user): View
+    {
+        return view('admin.home', [
+            'user' => $user,
+            'unread' => $user->unreadNotifications()->count(),
+            'submissions' => SpreadsheetSubmission::query()->count(),
+            'users' => User::query()->count(),
+            'reports' => Report::query()->current()->count(),
+        ]);
     }
 
     /**

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ReportSettingController;
 use App\Http\Controllers\Admin\StatisticsController;
 use App\Http\Controllers\Admin\SubmissionController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\ApprovalNoticeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SpreadsheetPageController;
@@ -40,7 +41,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/approval-pending', fn () => auth()->user()->isApproved() ? redirect()->route('dashboard') : view('auth.pending-approval'))->name('approval.notice');
+    Route::get('/approval-pending', ApprovalNoticeController::class)->name('approval.notice');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

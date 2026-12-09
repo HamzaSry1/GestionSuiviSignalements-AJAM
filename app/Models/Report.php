@@ -70,6 +70,6 @@ class Report extends Model
      */
     public function scopeCurrent(Builder $query): void
     {
-        $query->whereIn('spreadsheet_submission_id', SpreadsheetSubmission::query()->selectRaw('max(id)')->groupBy('spreadsheet_id'));
+        $query->whereIn('spreadsheet_submission_id', SpreadsheetSubmission::latestIds());
     }
 }

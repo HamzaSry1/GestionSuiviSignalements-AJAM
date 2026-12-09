@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\SpreadsheetSubmissionFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -69,5 +70,15 @@ class SpreadsheetSubmission extends Model
     public function reports(): HasMany
     {
         return $this->hasMany(Report::class)->orderBy('row_number');
+    }
+
+    /**
+     * Ids of the latest submission of every spreadsheet: the version that counts in the statistics.
+     *
+     * @return Builder<SpreadsheetSubmission>
+     */
+    public static function latestIds(): Builder
+    {
+        return static::query()->selectRaw('max(id)')->groupBy('spreadsheet_id');
     }
 }

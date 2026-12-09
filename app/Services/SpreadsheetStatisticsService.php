@@ -91,7 +91,7 @@ class SpreadsheetStatisticsService
                 'spreadsheets',
                 'submissions as submitted_count' => fn (Builder $query) => $query->whereIn(
                     'spreadsheet_submissions.id',
-                    SpreadsheetSubmission::query()->selectRaw('max(id)')->groupBy('spreadsheet_id'),
+                    SpreadsheetSubmission::latestIds(),
                 ),
             ])
             ->withMax('submissions', 'submitted_at')
@@ -107,7 +107,7 @@ class SpreadsheetStatisticsService
     {
         return SpreadsheetSubmission::query()->whereIn(
             'id',
-            SpreadsheetSubmission::query()->selectRaw('max(id)')->groupBy('spreadsheet_id'),
+            SpreadsheetSubmission::latestIds(),
         );
     }
 

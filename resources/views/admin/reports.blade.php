@@ -3,6 +3,8 @@
         @vite('resources/js/charts.js')
     @endpush
 
+    @inject('charts', 'App\Services\ReportChartPresenter')
+
     @php
         $chambers = $report['groups']['chamber'];
         $courts = $report['groups']['regional_court'];
@@ -82,7 +84,6 @@
             @foreach ([$chambers, $courts] as $group)
                 @php
                     $units = $group['units'];
-                    $share = fn (int $value): string => number_format($group['total'] ? $value / $group['total'] * 100 : 0, 1, app()->getLocale() === 'fr' ? ',' : '.', ' ').' %';
                     $section = 'share-'.$group['type']->value;
                 @endphp
                 <article class="{{ $cardClass }} {{ $printClass($section) }}">
@@ -103,7 +104,7 @@
                                             <span class="inline-block h-2.5 w-2.5 rounded-sm me-2" data-swatch="{{ $index }}"></span>{{ $row['unit']->name }}
                                         </td>
                                         <td class="py-1.5 text-end tabular-nums {{ $row['reports'] ? 'text-gray-900' : 'text-gray-400' }}">{{ $row['reports'] }}</td>
-                                        <td class="py-1.5 text-end tabular-nums text-gray-500"><span dir="ltr">{{ $share($row['reports']) }}</span></td>
+                                        <td class="py-1.5 text-end tabular-nums text-gray-500"><span dir="ltr">{{ $charts->percent($row['reports'], $group['total']) }}</span></td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -116,7 +117,7 @@
                             </tfoot>
                         </table>
                         <x-charts.chart :id="$section" kind="share" :type="$settings->chartType($section)"
-                            :data="['title' => $settings->chartTitle($section), 'items' => $units->map(fn (array $row): array => ['label' => $row['unit']->name, 'value' => $row['reports']])->all()]" />
+                            :data="$charts->shareChart($group, $settings, $section)" />
                     </div>
                 </article>
             @endforeach
@@ -125,7 +126,7 @@
             @foreach ([$chambers, $courts] as $group)
                 @php
                     $outcomes = array_keys($group['outcomes']);
-                    $rows = $group['units']->sortByDesc(fn (array $row): int => array_sum($row['outcomes']))->values();
+                    $rows = $charts->outcomeRows($group);
                     $section = 'outcomes-'.$group['type']->value;
                 @endphp
                 <article class="{{ $cardClass }} {{ $printClass($section) }}">
@@ -174,12 +175,7 @@
                         </div>
 
                         <x-charts.chart :id="$section" kind="grouped" :type="$settings->chartType($section)"
-                            :data="[
-                                'title' => $settings->chartTitle($section),
-                                'color' => $settings->outcome_color,
-                                'series' => array_map(fn (string $outcome): array => ['key' => $outcome, 'label' => $outcome], $outcomes),
-                                'groups' => $rows->map(fn (array $row): array => ['label' => $row['unit']->name, 'values' => (object) $row['outcomes']])->all(),
-                            ]" />
+                            :data="$charts->outcomesChart($group, $rows, $settings, $section)" />
                     @endif
                 </article>
             @endforeach

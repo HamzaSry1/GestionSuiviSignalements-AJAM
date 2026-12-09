@@ -5,9 +5,9 @@
     $courts = $report['groups']['regional_court'];
     $period = $year ? __('Year :year', ['year' => $year]) : __('All years');
     $title = $settings->title ?: __('Report statistics');
-    $percent = fn (int $value, int $total): string => number_format($total ? $value / $total * 100 : 0, 1, $locale === 'fr' ? ',' : '.', ' ').' %';
     $number = 0;
 @endphp
+@inject('charts', 'App\Services\ReportChartPresenter')
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $dir }}">
 <head>
@@ -171,7 +171,7 @@
                                     <tr class="{{ $row['reports'] ? '' : 'text-gray-400' }}">
                                         <td class="px-2 py-1"><span class="inline-block h-2 w-2 rounded-sm me-1.5" data-swatch="{{ $index }}"></span>{{ $row['unit']->name }}</td>
                                         <td class="px-2 py-1 text-end tabular-nums {{ $row['reports'] ? 'font-semibold text-gray-900' : '' }}">{{ $row['reports'] }}</td>
-                                        <td class="whitespace-nowrap px-2 py-1 text-end tabular-nums"><span dir="ltr">{{ $percent($row['reports'], $group['total']) }}</span></td>
+                                        <td class="whitespace-nowrap px-2 py-1 text-end tabular-nums"><span dir="ltr">{{ $charts->percent($row['reports'], $group['total']) }}</span></td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -184,7 +184,7 @@
                             </tfoot>
                         </table>
                         <x-charts.chart :id="$section" kind="share" :type="$settings->chartType($section)"
-                            :data="['title' => $settings->chartTitle($section), 'items' => $group['units']->map(fn (array $row): array => ['label' => $row['unit']->name, 'value' => $row['reports']])->all()]" />
+                            :data="$charts->shareChart($group, $settings, $section)" />
                     </div>
                 </section>
             @endforeach
@@ -194,7 +194,7 @@
                 @php
                     $section = 'outcomes-'.$group['type']->value;
                     $outcomes = array_keys($group['outcomes']);
-                    $rows = $group['units']->filter(fn (array $row): bool => $row['outcomes'] !== [])->sortByDesc(fn (array $row): int => array_sum($row['outcomes']))->values();
+                    $rows = $charts->outcomeRows($group, withoutEmpty: true);
                 @endphp
                 @continue(! $settings->exports($section))
                 <section class="wide space-y-4">
@@ -207,12 +207,7 @@
                     @else
                         <div class="keep rounded-xl border border-gray-200 p-4">
                             <x-charts.chart :id="$section" kind="grouped" :type="$settings->chartType($section)"
-                                :data="[
-                                    'title' => $settings->chartTitle($section),
-                                    'color' => $settings->outcome_color,
-                                    'series' => array_map(fn (string $outcome): array => ['key' => $outcome, 'label' => $outcome], $outcomes),
-                                    'groups' => $rows->map(fn (array $row): array => ['label' => $row['unit']->name, 'values' => (object) $row['outcomes']])->all(),
-                                ]" />
+                                :data="$charts->outcomesChart($group, $rows, $settings, $section)" />
                         </div>
                         <div class="keep overflow-hidden rounded-xl border border-gray-200">
                             <table class="w-full text-[9px]">
