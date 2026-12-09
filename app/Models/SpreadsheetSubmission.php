@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $spreadsheet_id
  * @property int $user_id
+ * @property int|null $organization_unit_id
  * @property int $year
  * @property string $title
  * @property array<int, array<int, scalar|null>> $cells
@@ -41,6 +42,16 @@ class SpreadsheetSubmission extends Model
     public function spreadsheet(): BelongsTo
     {
         return $this->belongsTo(Spreadsheet::class);
+    }
+
+    /**
+     * The unit the user belonged to when submitting.
+     *
+     * @return BelongsTo<OrganizationUnit, $this>
+     */
+    public function organizationUnit(): BelongsTo
+    {
+        return $this->belongsTo(OrganizationUnit::class);
     }
 
     /** @return BelongsTo<User, $this> */

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\OrganizationUnit;
 use App\Models\Spreadsheet;
 use App\Models\SpreadsheetSubmission;
 use App\Models\User;
@@ -28,6 +29,7 @@ class SpreadsheetStatisticsService
      *     filled_cells: int,
      *     used_rows: int,
      *     per_year: Collection<int, object{year:int, total:int}>,
+     *     per_unit: Collection<int, OrganizationUnit>,
      *     top_users: Collection<int, User>,
      *     recent: Collection<int, SpreadsheetSubmission>
      * }
@@ -57,6 +59,7 @@ class SpreadsheetStatisticsService
                 ->groupBy('year')
                 ->orderByDesc('year')
                 ->get(),
+            'per_unit' => $this->perUnit(),
             'top_users' => User::query()
                 ->whereHas('submissions')
                 ->withCount(['submissions as submitted_count' => fn (Builder $query) => $query->select(DB::raw('count(distinct spreadsheet_id)'))])
@@ -65,12 +68,34 @@ class SpreadsheetStatisticsService
                 ->limit(10)
                 ->get(),
             'recent' => SpreadsheetSubmission::query()
-                ->with('user:id,name')
-                ->select(['id', 'spreadsheet_id', 'user_id', 'year', 'title', 'submitted_at'])
+                ->with(['user:id,name', 'organizationUnit'])
+                ->select(['id', 'spreadsheet_id', 'user_id', 'organization_unit_id', 'year', 'title', 'submitted_at'])
                 ->latest('submitted_at')
                 ->limit(10)
                 ->get(),
         ];
+    }
+
+    /**
+     * Every unit with its users, created spreadsheets, submitted spreadsheets
+     * (latest version of each, counted for the unit it was sent from) and last submission.
+     *
+     * @return Collection<int, OrganizationUnit>
+     */
+    public function perUnit(): Collection
+    {
+        return OrganizationUnit::query()
+            ->ordered()
+            ->withCount([
+                'users',
+                'spreadsheets',
+                'submissions as submitted_count' => fn (Builder $query) => $query->whereIn(
+                    'spreadsheet_submissions.id',
+                    SpreadsheetSubmission::query()->selectRaw('max(id)')->groupBy('spreadsheet_id'),
+                ),
+            ])
+            ->withMax('submissions', 'submitted_at')
+            ->get();
     }
 
     /**

@@ -77,6 +77,41 @@
             </div>
 
             <section class="bg-white shadow-sm rounded-lg p-6">
+                <h3 class="font-medium text-gray-900 mb-4">{{ __('By regional court and chamber') }}</h3>
+                <table class="w-full text-sm">
+                    <thead class="text-gray-500">
+                        <tr>
+                            <th class="text-start font-medium pb-2">{{ __('Unit') }}</th>
+                            <th class="text-end font-medium pb-2">{{ __('Users') }}</th>
+                            <th class="text-end font-medium pb-2">{{ __('Spreadsheets created') }}</th>
+                            <th class="text-end font-medium pb-2">{{ __('Spreadsheets submitted') }}</th>
+                            <th class="text-end font-medium pb-2">{{ __('Last submission') }}</th>
+                        </tr>
+                    </thead>
+                    @foreach ($stats['per_unit']->groupBy(fn ($unit) => $unit->type->value) as $group)
+                        <tbody class="divide-y">
+                            <tr class="bg-gray-50">
+                                <th colspan="5" class="px-2 py-1.5 text-start text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $group->first()->type->groupLabel() }}</th>
+                            </tr>
+                            @foreach ($group as $unit)
+                                <tr>
+                                    <td class="py-2 ps-2">
+                                        <a href="{{ route('admin.submissions.index', ['unit' => $unit->id]) }}" class="text-indigo-700 hover:underline">{{ $unit->name }}</a>
+                                    </td>
+                                    <td class="py-2 text-end tabular-nums">{{ $unit->users_count }}</td>
+                                    <td class="py-2 text-end tabular-nums">{{ $unit->spreadsheets_count }}</td>
+                                    <td class="py-2 text-end tabular-nums font-medium">{{ $unit->submitted_count }}</td>
+                                    <td class="py-2 text-end text-gray-500">
+                                        {{ $unit->submissions_max_submitted_at ? \Illuminate\Support\Carbon::parse($unit->submissions_max_submitted_at)->diffForHumans() : '—' }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    @endforeach
+                </table>
+            </section>
+
+            <section class="bg-white shadow-sm rounded-lg p-6">
                 <h3 class="font-medium text-gray-900 mb-4">{{ __('Latest submissions') }}</h3>
                 <table class="w-full text-sm">
                     <thead class="text-gray-500">
@@ -84,6 +119,7 @@
                             <th class="text-start font-medium pb-2">{{ __('Year') }}</th>
                             <th class="text-start font-medium pb-2">{{ __('Title') }}</th>
                             <th class="text-start font-medium pb-2">{{ __('Owner') }}</th>
+                            <th class="text-start font-medium pb-2">{{ __('Unit') }}</th>
                             <th class="text-end font-medium pb-2">{{ __('Submitted') }}</th>
                         </tr>
                     </thead>
@@ -95,10 +131,11 @@
                                     <a href="{{ route('admin.submissions.show', $submission) }}" class="text-indigo-700 hover:underline">{{ $submission->title }}</a>
                                 </td>
                                 <td class="py-2 text-gray-700">{{ $submission->user?->name }}</td>
+                                <td class="py-2 text-gray-700">{{ $submission->organizationUnit?->name ?? '—' }}</td>
                                 <td class="py-2 text-end text-gray-500">{{ $submission->submitted_at->diffForHumans() }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="py-4 text-center text-gray-500">{{ __('No data yet.') }}</td></tr>
+                            <tr><td colspan="5" class="py-4 text-center text-gray-500">{{ __('No data yet.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

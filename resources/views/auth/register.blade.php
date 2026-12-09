@@ -16,6 +16,14 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <!-- Regional court or chamber -->
+        <div class="mt-4">
+            <x-input-label for="organization_unit_id" :value="__('Regional court or chamber')" />
+            <x-organization-unit-select id="organization_unit_id" name="organization_unit_id" class="block mt-1 w-full" required
+                                        :units="$units" :selected="old('organization_unit_id')" :placeholder="__('Choose…')" />
+            <x-input-error :messages="$errors->get('organization_unit_id')" class="mt-2" />
+        </div>
+
         <!-- Password -->
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />

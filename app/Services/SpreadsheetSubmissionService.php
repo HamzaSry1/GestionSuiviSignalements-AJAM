@@ -27,6 +27,7 @@ class SpreadsheetSubmissionService
                 'submitted_at' => now(),
             ]);
             $submission->user()->associate($spreadsheet->user_id);
+            $submission->organizationUnit()->associate($spreadsheet->user->organization_unit_id);
             $submission->save();
 
             return $submission;

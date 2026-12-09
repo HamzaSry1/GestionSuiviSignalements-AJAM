@@ -26,6 +26,9 @@
                                       title="{{ __('New submissions: :count', ['count' => $unread]) }}">{{ $unread }}</span>
                             @endif
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                            {{ __('Users') }}
+                        </x-nav-link>
                     @endcan
                 </div>
             </div>
@@ -90,6 +93,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.submissions.index')" :active="request()->routeIs('admin.submissions.*')">
                     {{ __('Submissions') }} @if ($unread = Auth::user()->unreadNotifications()->count()) ({{ $unread }}) @endif
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                    {{ __('Users') }}
                 </x-responsive-nav-link>
             @endcan
             <x-language-switcher class="px-4 pt-2" />

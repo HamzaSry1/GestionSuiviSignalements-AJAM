@@ -1,8 +1,11 @@
 <x-app-layout :title="__('Dashboard')">
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('My spreadsheets') }}
-        </h2>
+        <div class="flex flex-wrap items-center gap-3">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('My spreadsheets') }}</h2>
+            @if ($unit = auth()->user()->organizationUnit)
+                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">{{ $unit->name }}</span>
+            @endif
+        </div>
     </x-slot>
 
     <div class="py-12">

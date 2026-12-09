@@ -9,6 +9,9 @@
                 'name' => $submission->user->name,
                 'date' => $submission->submitted_at->translatedFormat('j F Y, H:i'),
             ]) }}
+            @if ($submission->organizationUnit)
+                <span class="ms-2 inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">{{ $submission->organizationUnit->name }}</span>
+            @endif
         </p>
     </x-slot>
 

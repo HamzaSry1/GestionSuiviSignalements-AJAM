@@ -1,7 +1,15 @@
 <x-app-layout :title="__('Submitted spreadsheets')">
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Submitted spreadsheets') }}</h2>
-        <p class="mt-1 text-sm text-gray-500">{{ __('Each line shows the latest version a user sent. Drafts are never shown here.') }}</p>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Submitted spreadsheets') }}</h2>
+                <p class="mt-1 text-sm text-gray-500">{{ __('Each line shows the latest version a user sent. Drafts are never shown here.') }}</p>
+            </div>
+            <form method="GET" action="{{ route('admin.submissions.index') }}">
+                <x-organization-unit-select name="unit" :units="$units" :selected="$unitId" :placeholder="__('All units')"
+                                            class="h-9 py-0 text-sm" onchange="this.form.submit()" :aria-label="__('Filter by unit')" />
+            </form>
+        </div>
     </x-slot>
 
     <div class="py-10">
@@ -13,6 +21,7 @@
                             <th class="px-6 py-3 text-start font-medium">{{ __('Year') }}</th>
                             <th class="px-6 py-3 text-start font-medium">{{ __('Title') }}</th>
                             <th class="px-6 py-3 text-start font-medium">{{ __('Owner') }}</th>
+                            <th class="px-6 py-3 text-start font-medium">{{ __('Unit') }}</th>
                             <th class="px-6 py-3 text-end font-medium">{{ __('Versions') }}</th>
                             <th class="px-6 py-3 text-end font-medium">{{ __('Submitted') }}</th>
                         </tr>
@@ -29,11 +38,12 @@
                                     @endif
                                 </td>
                                 <td class="px-6 py-3 text-gray-700">{{ $submission->user?->name }} <span class="text-gray-400">{{ $submission->user?->email }}</span></td>
+                                <td class="px-6 py-3 text-gray-700">{{ $submission->organizationUnit?->name ?? '—' }}</td>
                                 <td class="px-6 py-3 text-end tabular-nums">{{ $submission->versions_count }}</td>
                                 <td class="px-6 py-3 text-end text-gray-500">{{ $submission->submitted_at->diffForHumans() }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="px-6 py-8 text-center text-gray-500">{{ __('No spreadsheet has been submitted yet.') }}</td></tr>
+                            <tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">{{ __('No spreadsheet has been submitted yet.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
