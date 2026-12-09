@@ -124,6 +124,31 @@ class ReportStatisticsTest extends TestCase
             ->assertSeeText('Période : Année 2025');
     }
 
+    public function test_print_view_follows_the_year_and_the_settings(): void
+    {
+        $chamber = OrganizationUnit::factory()->chamber()->create(['name_fr' => 'Chambre 3']);
+        $this->submit($chamber, 2025, [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null]]);
+        ReportSetting::factory()->create([
+            'title' => 'Rapport annuel',
+            'sections' => [...ReportSetting::defaults()['sections'], 'outcomes-regional_court' => false],
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/admin/reports')
+            ->assertSee(route('admin.reports.print', ['autoprint' => 1]));
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/admin/reports/print?year=2025')
+            ->assertOk()
+            ->assertSee('Rapport annuel')
+            ->assertSeeText('Période : Année 2025')
+            ->assertSee('Chambre 3')
+            ->assertSee('id="outcomes-chamber"', false)
+            ->assertDontSee('id="outcomes-regional_court"', false);
+
+        $this->actingAs(User::factory()->create())->get('/admin/reports/print')->assertForbidden();
+    }
+
     public function test_page_applies_the_report_settings(): void
     {
         ReportSetting::factory()->create([

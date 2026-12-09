@@ -36,10 +36,11 @@
                     </select>
                     <noscript><x-secondary-button type="submit">{{ __('Filter') }}</x-secondary-button></noscript>
                 </form>
-                <x-primary-button type="button" onclick="window.print()">
+                <a href="{{ route('admin.reports.print', array_filter(['year' => $year, 'autoprint' => 1])) }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
                     <svg class="h-4 w-4 me-2" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z"/><path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z"/></svg>
                     {{ __('Export to PDF') }}
-                </x-primary-button>
+                </a>
             </div>
         </div>
 

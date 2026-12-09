@@ -27,7 +27,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', StatisticsController::class)->name('dashboard');
-        Route::get('/reports', ReportController::class)->name('reports');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports');
+        Route::get('/reports/print', [ReportController::class, 'print'])->name('reports.print');
         Route::get('/settings', [ReportSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [ReportSettingController::class, 'update'])->name('settings.update');
         Route::get('/submissions', [SubmissionController::class, 'index'])->name('submissions.index');
