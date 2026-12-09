@@ -21,13 +21,12 @@ const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content;
 
 const container = document.getElementById('spreadsheet');
 const statusEl = document.getElementById('save-status');
-const saveButton = document.getElementById('save-button');
 const t = container ? JSON.parse(container.dataset.messages || '{}') : {};
 
 if (container) {
     init(container).catch((error) => {
         console.error(error);
-        setStatus(t.loadFailed, true);
+        setStatus(t.loadFailed, 'error');
     });
 }
 
@@ -74,13 +73,13 @@ async function init(el) {
         if (!dirty || saving) return;
         saving = true;
         dirty = false;
-        setStatus(t.saving);
+        setStatus(t.saving, 'busy');
         try {
             await request('PUT', url, { cells: hot.getSourceData() });
-            setStatus(dirty ? t.unsaved : t.saved);
+            setStatus(dirty ? t.unsaved : t.saved, dirty ? 'busy' : 'ok');
         } catch (error) {
             dirty = true;
-            setStatus(error.message || t.failed, true);
+            setStatus(error.message || t.failed, 'error');
         } finally {
             saving = false;
             if (dirty) schedule();
@@ -95,7 +94,7 @@ async function init(el) {
     const markDirty = (source) => {
         if (source === 'loadData') return;
         dirty = true;
-        setStatus(t.unsaved);
+        setStatus(t.unsaved, 'busy');
         schedule();
     };
 
@@ -110,7 +109,7 @@ async function init(el) {
         'remove-rows': () => {
             const ranges = hot.getSelectedRange();
             if (!ranges?.length) {
-                setStatus(t.selectRows, true);
+                setStatus(t.selectRows, 'error');
                 return;
             }
             // Delete bottom-up so earlier indexes stay valid.
@@ -128,7 +127,6 @@ async function init(el) {
         button.addEventListener('click', () => actions[button.dataset.action]?.());
     });
 
-    saveButton?.addEventListener('click', () => { dirty = true; save(); });
     document.addEventListener('keydown', (event) => {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
             event.preventDefault();
@@ -158,15 +156,17 @@ async function init(el) {
             await save();
             if (dirty) return; // save() already showed the error
 
-            setStatus(t.submitting);
+            setStatus(t.submitting, 'busy');
             await request('POST', submitUrl);
-            setStatus(t.saved);
+            setStatus(t.saved, 'ok');
             if (submissionStatus) {
                 submissionStatus.textContent = `${t.submitted} (${t.justNow})`;
-                submissionStatus.classList.add('text-green-700');
+                submissionStatus.removeAttribute('title');
+                submissionStatus.classList.remove('bg-amber-50', 'text-amber-700', 'ring-amber-600/20');
+                submissionStatus.classList.add('bg-green-50', 'text-green-700', 'ring-green-600/20');
             }
         } catch (error) {
-            setStatus(error.message || t.failed, true);
+            setStatus(error.message || t.failed, 'error');
         } finally {
             submitButton.disabled = false;
         }
@@ -206,9 +206,24 @@ async function request(method, url, body) {
     throw new Error(`${t.failed} (${res.status})`);
 }
 
-function setStatus(text, isError = false) {
+const STATUS_DOT = { ok: 'bg-green-500', busy: 'bg-amber-400', error: 'bg-red-500' };
+
+/**
+ * Shows the autosave state as a coloured dot and a short label.
+ *
+ * @param {string} text
+ * @param {'ok'|'busy'|'error'} state
+ */
+function setStatus(text, state = 'ok') {
     if (!statusEl) return;
-    statusEl.textContent = text;
-    statusEl.classList.toggle('text-red-600', isError);
-    statusEl.classList.toggle('text-gray-500', !isError);
+    const textEl = statusEl.querySelector('[data-text]') ?? statusEl;
+    const dotEl = statusEl.querySelector('[data-dot]');
+    textEl.textContent = text;
+    statusEl.classList.toggle('text-red-600', state === 'error');
+    statusEl.classList.toggle('text-gray-500', state !== 'error');
+    if (dotEl) {
+        dotEl.classList.remove(...Object.values(STATUS_DOT), 'animate-pulse');
+        dotEl.classList.add(STATUS_DOT[state] ?? STATUS_DOT.ok);
+        dotEl.classList.toggle('animate-pulse', state === 'busy');
+    }
 }
