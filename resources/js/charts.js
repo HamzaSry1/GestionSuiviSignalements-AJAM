@@ -19,7 +19,8 @@ export const CHART_TYPES = {
 
 const STORAGE = 'reports.charts';
 const decimal = document.documentElement.lang === 'fr' ? ',' : '.';
-const percent = (value, total) => `${(total ? (value / total) * 100 : 0).toFixed(1).replace('.', decimal)} %`;
+// Wrapped in left-to-right isolates so "12,5 %" keeps its order in Arabic pages.
+const percent = (value, total) => `⁦${(total ? (value / total) * 100 : 0).toFixed(1).replace('.', decimal)} %⁩`;
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function loadSettings() {
@@ -87,7 +88,7 @@ function pie(items, total, donut) {
         slices += `<circle cx="${r}" cy="${r}" r="${inner}" fill="#fff"/><text x="${r}" y="${r - 6}" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">${total}</text>`;
     }
 
-    return `<div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+    return `<div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start print:flex-col print:items-center">
         <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="shrink-0">${slices}${labels}</svg>${shareTable(items, total)}</div>`;
 }
 

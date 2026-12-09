@@ -129,7 +129,7 @@
             {{-- Section 1: number of reports per unit. --}}
             <section class="space-y-4">
                 <h3 class="text-lg font-semibold text-gray-900">1. {{ __('Breakdown of reports') }}</h3>
-                <div class="grid gap-6 lg:grid-cols-2 print:grid-cols-1">
+                <div class="grid gap-6 lg:grid-cols-2 print:grid-cols-2">
                     @foreach ([$chambers, $courts] as $group)
                         @php
                             $units = $group['units'];
@@ -153,7 +153,7 @@
                                                 <span class="inline-block h-2.5 w-2.5 rounded-sm me-2" data-swatch="{{ $index }}"></span>{{ $row['unit']->name }}
                                             </td>
                                             <td class="py-1.5 text-end tabular-nums {{ $row['reports'] ? 'text-gray-900' : 'text-gray-400' }}">{{ $row['reports'] }}</td>
-                                            <td class="py-1.5 text-end tabular-nums text-gray-500">{{ $share($row['reports']) }}</td>
+                                            <td class="py-1.5 text-end tabular-nums text-gray-500"><span dir="ltr">{{ $share($row['reports']) }}</span></td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -161,7 +161,7 @@
                                     <tr>
                                         <td class="pt-2">{{ __('Total') }}</td>
                                         <td class="pt-2 text-end tabular-nums">{{ $group['total'] }}</td>
-                                        <td class="pt-2 text-end tabular-nums">{{ $group['total'] ? '100 %' : '' }}</td>
+                                        <td class="pt-2 text-end tabular-nums"><span dir="ltr">{{ $group['total'] ? '100 %' : '' }}</span></td>
                                     </tr>
                                 </tfoot>
                             </table>

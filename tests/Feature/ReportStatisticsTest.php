@@ -103,6 +103,9 @@ class ReportStatisticsTest extends TestCase
         $this->assertSame(4, $courts['total']);
         $this->assertSame(['حفظ الشكاية' => 2, 'تعميق البحث' => 1, 'Non renseigné' => 1], $courts['outcomes']);
 
+        $this->assertSame(0, app(ReportStatisticsService::class)->report(null, '2100-01-01')['total']);
+        $this->assertSame($report['total'], app(ReportStatisticsService::class)->report(null, null, '2100-01-01')['total'] + Report::query()->current()->whereNull('received_on')->count());
+
         $courtsIn2025 = app(ReportStatisticsService::class)->report(2025)['groups']['regional_court'];
         $this->assertSame(3, $courtsIn2025['total']);
         $this->assertEquals(['حفظ الشكاية' => 2, 'Non renseigné' => 1], $courtsIn2025['units']->firstWhere('unit.id', $court->id)['outcomes']);
@@ -118,7 +121,16 @@ class ReportStatisticsTest extends TestCase
             ->assertOk()
             ->assertSee('Chambre 3')
             ->assertSee('حفظ الشكاية')
-            ->assertSee('<svg', false);
+            ->assertSee('data-chart="grouped"', false)
+            ->assertSee('Exporter en PDF')
+            ->assertSeeText('Période : Année 2025');
+    }
+
+    public function test_period_must_be_valid(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/admin/reports?from=2025-12-31&to=2025-01-01')
+            ->assertSessionHasErrors('to');
     }
 
     /**
