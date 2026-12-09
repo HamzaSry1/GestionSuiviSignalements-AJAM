@@ -9,6 +9,12 @@
             <form method="GET" action="{{ route('admin.users.index') }}" class="flex items-center gap-2">
                 <x-organization-unit-select name="unit" :units="$units" :selected="$unitId" :placeholder="__('All units')"
                                             class="h-9 py-0 text-sm" onchange="this.form.submit()" :aria-label="__('Filter by unit')" />
+                @if ($pendingCount > 0)
+                    <a href="{{ route('admin.users.index', ['pending' => 1]) }}"
+                       class="inline-flex h-9 items-center rounded-lg bg-red-50 px-3 text-sm font-medium text-red-800 ring-1 ring-inset ring-red-600/20 hover:bg-red-100">
+                        {{ __('Waiting for approval: :count', ['count' => $pendingCount]) }}
+                    </a>
+                @endif
                 @if ($unassignedCount > 0)
                     <a href="{{ route('admin.users.index', ['unassigned' => 1]) }}"
                        class="inline-flex h-9 items-center rounded-lg bg-amber-50 px-3 text-sm font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20 hover:bg-amber-100">
@@ -42,6 +48,13 @@
                                     {{ $user->name }}
                                     @if ($user->is_admin)
                                         <span class="ms-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ __('Administrator') }}</span>
+                                    @elseif (! $user->isApproved())
+                                        <span class="ms-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">{{ __('Waiting for approval') }}</span>
+                                        <form method="POST" action="{{ route('admin.users.approve', $user) }}" class="mt-1.5">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="rounded-md bg-green-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-800">{{ __('Approve the account') }}</button>
+                                        </form>
                                     @endif
                                 </td>
                                 <td class="px-6 py-3 text-gray-500">{{ $user->email }}</td>

@@ -60,6 +60,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'approved_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Whether the account may use the application: administrators always, others once approved.
+     */
+    public function isApproved(): bool
+    {
+        return $this->is_admin || $this->approved_at !== null;
     }
 }

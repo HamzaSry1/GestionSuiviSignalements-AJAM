@@ -24,6 +24,8 @@
             <main>
                 {{ $slot }}
             </main>
+
+            <x-credits />
         </div>
         <x-confirm-dialog />
     </body>

@@ -25,6 +25,8 @@ class UserController extends Controller
             ->withCount('spreadsheets')
             ->when($unitId, fn ($query) => $query->where('organization_unit_id', $unitId))
             ->when($request->boolean('unassigned'), fn ($query) => $query->whereNull('organization_unit_id'))
+            ->when($request->boolean('pending'), fn ($query) => $query->whereNull('approved_at')->where('is_admin', false))
+            ->orderByRaw('approved_at is null and is_admin = 0 desc')
             ->orderBy('name')
             ->paginate(25)
             ->withQueryString();
@@ -33,8 +35,21 @@ class UserController extends Controller
             'users' => $users,
             'units' => OrganizationUnit::query()->ordered()->get(),
             'unitId' => $unitId,
+            'pendingCount' => User::query()->whereNull('approved_at')->where('is_admin', false)->count(),
             'unassignedCount' => User::query()->where('is_admin', false)->whereNull('organization_unit_id')->count(),
         ]);
+    }
+
+    /**
+     * Approve a new account, which may then use the application with the unit it chose.
+     */
+    public function approve(User $user): RedirectResponse
+    {
+        if (! $user->isApproved()) {
+            $user->forceFill(['approved_at' => now()])->save();
+        }
+
+        return back()->with('status', __(':name can now use the application.', ['name' => $user->name]));
     }
 
     public function update(UpdateUserOrganizationUnitRequest $request, User $user): RedirectResponse

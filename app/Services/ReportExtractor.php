@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Report;
 use App\Models\ReportOutcome;
 use App\Models\SpreadsheetSubmission;
 use Illuminate\Support\Carbon;
@@ -41,21 +42,31 @@ class ReportExtractor
             $submission->reports()->delete();
 
             $outcomeIds = [];
+            $now = now();
+            $records = [];
             foreach ($rows as $row) {
                 $outcomeId = null;
                 if ($row['outcome'] !== null) {
                     $outcomeId = $outcomeIds[$row['outcome']] ??= ReportOutcome::query()->firstOrCreate(['label' => $row['outcome']])->id;
                 }
 
-                $submission->reports()->create([
+                $records[] = [
+                    'spreadsheet_submission_id' => $submission->id,
                     'row_number' => $row['row_number'],
                     'report_outcome_id' => $outcomeId,
                     'reference' => $row['reference'] === null ? null : Str::limit($row['reference'], 250, ''),
                     'received_on' => $row['received_on'],
                     'subject' => $row['subject'],
                     'concerned_body' => $row['concerned_body'],
-                    'values' => $row['values'],
-                ]);
+                    'values' => json_encode($row['values'], JSON_UNESCAPED_UNICODE),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            // One insert per 200 rows instead of one per row (a 2,000-row grid: 10 queries instead of 2,000).
+            foreach (array_chunk($records, 200) as $chunk) {
+                Report::query()->insert($chunk);
             }
         });
 

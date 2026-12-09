@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsApproved;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,8 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Lets the Blade pages call /api/* with the session cookie (Sanctum SPA auth).
         $middleware->statefulApi();
 
-        $middleware->web(append: [SetLocale::class]);
-        $middleware->api(append: [SetLocale::class]);
+        $middleware->web(append: [SetLocale::class, SecurityHeaders::class]);
+        $middleware->api(append: [SetLocale::class, SecurityHeaders::class]);
+        $middleware->throttleApi();
+        $middleware->alias(['approved' => EnsureUserIsApproved::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

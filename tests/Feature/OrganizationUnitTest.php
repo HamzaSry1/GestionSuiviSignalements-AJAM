@@ -36,7 +36,7 @@ class OrganizationUnitTest extends TestCase
     public function test_registration_requires_a_valid_unit(): void
     {
         $unit = OrganizationUnit::factory()->create();
-        $form = ['name' => 'Salma', 'email' => 'salma@example.com', 'password' => 'password', 'password_confirmation' => 'password'];
+        $form = ['name' => 'Salma', 'email' => 'salma@example.com', 'password' => 'Secret-Pass1', 'password_confirmation' => 'Secret-Pass1'];
 
         $this->post('/register', $form)->assertSessionHasErrors('organization_unit_id');
         $this->post('/register', [...$form, 'organization_unit_id' => 999])->assertSessionHasErrors('organization_unit_id');

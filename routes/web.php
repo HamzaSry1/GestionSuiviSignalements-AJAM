@@ -15,7 +15,7 @@ Route::redirect('/', '/login');
 
 Route::get('/locale/{locale}', LocaleController::class)->name('locale.switch');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::get('/dashboard', [SpreadsheetPageController::class, 'index'])->name('dashboard');
 
     Route::controller(SpreadsheetPageController::class)->prefix('spreadsheets')->name('spreadsheets.')->group(function () {
@@ -35,10 +35,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{user}/approve', [UserController::class, 'approve'])->name('users.approve');
     });
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/approval-pending', fn () => auth()->user()->isApproved() ? redirect()->route('dashboard') : view('auth.pending-approval'))->name('approval.notice');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
