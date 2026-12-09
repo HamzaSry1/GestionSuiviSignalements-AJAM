@@ -20,4 +20,15 @@ enum OrganizationUnitType: string
             self::Chamber => __('Chambers'),
         };
     }
+
+    /**
+     * Translated singular label, used as a column heading.
+     */
+    public function singularLabel(): string
+    {
+        return match ($this) {
+            self::RegionalCourt => __('Regional court of accounts'),
+            self::Chamber => __('Chamber'),
+        };
+    }
 }
