@@ -10,10 +10,19 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Formulaire de connexion : validation, vérification du mot de passe et protection contre la force brute.
+ *
+ * Après 5 essais ratés pour un même couple e-mail + adresse IP, la connexion est bloquée quelques
+ * instants et l'événement Lockout est émis (il apparaît dans la section Sécurité du monitoring).
+ * Une seconde limite, par adresse IP seulement, est posée sur la route (throttle:login).
+ *
+ * @author Hamza SRAIDI
+ */
 class LoginRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Tout le monde peut tenter de se connecter.
      */
     public function authorize(): bool
     {
@@ -21,7 +30,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * L'e-mail et le mot de passe sont obligatoires.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -34,7 +43,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Attempt to authenticate the request's credentials.
+     * Vérifie les identifiants. Un échec compte un essai de plus ; un succès remet le compteur à zéro.
      *
      * @throws ValidationException
      */
@@ -54,7 +63,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Ensure the login request is not rate limited.
+     * Refuse la tentative si le nombre d'essais est dépassé, en indiquant combien de temps attendre.
      *
      * @throws ValidationException
      */
@@ -77,7 +86,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Get the rate limiting throttle key for the request.
+     * Clé du compteur d'essais : l'e-mail en minuscules et l'adresse IP.
      */
     public function throttleKey(): string
     {

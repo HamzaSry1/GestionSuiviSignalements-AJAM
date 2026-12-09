@@ -4,11 +4,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Table des soumissions : copies figées des tableaux envoyés à l'administration.
+ *
+ * @author Hamza SRAIDI
+ */
 return new class extends Migration
 {
     /**
-     * A submission is a frozen copy of a spreadsheet's cells at the moment the
-     * user sent it to the administration. The user keeps editing the live sheet.
+     * Une soumission est une copie figée des cellules d'un tableau au moment où l'utilisateur
+     * l'a envoyé à l'administration. L'utilisateur continue de modifier son tableau.
      */
     public function up(): void
     {

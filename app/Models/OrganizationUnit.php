@@ -12,23 +12,35 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
- * A regional court of accounts or a chamber; every regular user belongs to one.
+ * Une cour régionale des comptes ou une chambre de la Cour des comptes.
+ *
+ * Chaque utilisateur (hors administrateurs) est rattaché à une unité ; les statistiques sont
+ * regroupées par unité. La liste est remplie par OrganizationUnitSeeder, avec un nom en français
+ * et en arabe et une position qui fixe l'ordre d'affichage.
  *
  * @property int $id
  * @property OrganizationUnitType $type
- * @property string $code
+ * @property string $code Code court et stable de l'unité.
  * @property string $name_fr
  * @property string $name_ar
- * @property int $position
- * @property-read string $name
+ * @property int $position Ordre d'affichage dans son groupe.
+ * @property-read string $name Nom dans la langue de l'interface.
+ *
+ * @author Hamza SRAIDI
  */
 class OrganizationUnit extends Model
 {
     /** @use HasFactory<OrganizationUnitFactory> */
     use HasFactory;
 
+    /** Colonnes qu'on peut remplir en masse. */
     protected $fillable = ['type', 'code', 'name_fr', 'name_ar', 'position'];
 
+    /**
+     * Conversions automatiques : type en énumération, position en entier.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -38,7 +50,7 @@ class OrganizationUnit extends Model
     }
 
     /**
-     * The name in the current language.
+     * Attribut calculé « name » : le nom dans la langue courante (arabe ou français).
      *
      * @return Attribute<string, never>
      */
@@ -48,7 +60,7 @@ class OrganizationUnit extends Model
     }
 
     /**
-     * Regional courts first, then chambers, each in their set order.
+     * Tri standard : les cours régionales d'abord, puis les chambres, chacune dans son ordre fixé.
      *
      * @param  Builder<OrganizationUnit>  $query
      */
@@ -58,26 +70,38 @@ class OrganizationUnit extends Model
             ->orderBy('position');
     }
 
-    /** @return HasMany<User, $this> */
+    /**
+     * Les utilisateurs rattachés à cette unité.
+     *
+     * @return HasMany<User, $this>
+     */
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
     }
 
-    /** @return HasManyThrough<Spreadsheet, User, $this> */
+    /**
+     * Les tableaux de ses utilisateurs (en passant par la table des utilisateurs).
+     *
+     * @return HasManyThrough<Spreadsheet, User, $this>
+     */
     public function spreadsheets(): HasManyThrough
     {
         return $this->hasManyThrough(Spreadsheet::class, User::class);
     }
 
-    /** @return HasMany<SpreadsheetSubmission, $this> */
+    /**
+     * Les soumissions envoyées depuis cette unité.
+     *
+     * @return HasMany<SpreadsheetSubmission, $this>
+     */
     public function submissions(): HasMany
     {
         return $this->hasMany(SpreadsheetSubmission::class);
     }
 
     /**
-     * Reports submitted from this unit.
+     * Les signalements soumis depuis cette unité.
      *
      * @return HasManyThrough<Report, SpreadsheetSubmission, $this>
      */

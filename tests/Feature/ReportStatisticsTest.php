@@ -14,6 +14,11 @@ use App\Services\ReportStatisticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Extraction des signalements à la soumission, page Statistiques, version imprimable et réglages du Paramétrage.
+ *
+ * @author Hamza SRAIDI
+ */
 class ReportStatisticsTest extends TestCase
 {
     use RefreshDatabase;
@@ -67,7 +72,7 @@ class ReportStatisticsTest extends TestCase
         $this->assertSame(2, Report::query()->current()->count());
         $this->assertSame(2, $sheet->user->reports()->whereIn('spreadsheet_submission_id', [$sheet->latestSubmission()->value('id')])->count());
 
-        // Deleting the spreadsheet deletes its submissions and their reports.
+        // Supprimer le tableau supprime ses soumissions et leurs signalements.
         $sheet->delete();
         $this->assertSame(0, Report::query()->count());
     }
@@ -89,10 +94,10 @@ class ReportStatisticsTest extends TestCase
         $court = OrganizationUnit::factory()->create();
         $this->submit($chamber, 2025, [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null], ['تعميق البحث', 'x', 'y', null, null]]);
         $sheet = $this->submit($court, 2025, [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null]]);
-        // A newer submission of the same sheet replaces the older one.
+        // Une soumission plus récente du même tableau remplace l'ancienne.
         $this->storeSubmission($sheet, $court, [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null], ['حفظ الشكاية', 'x', 'y', null, null], [null, 'x', 'y', null, null]]);
         $this->submit($court, 2024, [self::HEADER, ['تعميق البحث', 'x', 'y', null, null]]);
-        // Drafts never count.
+        // Les brouillons ne comptent jamais.
         Spreadsheet::factory()->create(['year' => 2025, 'cells' => [self::HEADER, ['حفظ الشكاية', 'x', 'y', null, null]]]);
 
         $report = app(ReportStatisticsService::class)->report();

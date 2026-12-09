@@ -8,12 +8,22 @@ use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Adds the browser security headers: content security policy, no framing, no MIME sniffing,
- * a strict referrer policy and, over HTTPS, HSTS.
+ * Ajoute à chaque réponse les en-têtes de sécurité lus par le navigateur.
+ *
+ * - Content-Security-Policy : seuls les scripts, styles et appels de ce site sont autorisés (contre le XSS).
+ * - X-Frame-Options : interdit d'afficher l'application dans un cadre d'un autre site (contre le clickjacking).
+ * - X-Content-Type-Options : le navigateur ne devine pas le type des fichiers.
+ * - Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy : limitent ce qui fuit vers d'autres sites.
+ * - Strict-Transport-Security (en HTTPS seulement) : impose HTTPS pendant un an.
+ * L'en-tête X-Powered-By, qui révèle la version de PHP, est retiré.
+ *
+ * @author Hamza SRAIDI
  */
 class SecurityHeaders
 {
     /**
+     * Laisse la requête produire sa réponse, puis y ajoute les en-têtes.
+     *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
@@ -40,12 +50,13 @@ class SecurityHeaders
     }
 
     /**
-     * Only this site's own scripts, styles and requests, plus the font host and, in development, the Vite server.
-     * Alpine needs 'unsafe-eval' and the pages use inline handlers, hence 'unsafe-inline' for scripts.
+     * Politique de contenu : ce site seulement, plus le serveur des polices et, en développement, le serveur Vite.
+     * Alpine.js a besoin de 'unsafe-eval' et les pages utilisent des attributs JavaScript en ligne,
+     * d'où 'unsafe-inline' pour les scripts.
      */
     private function contentSecurityPolicy(): string
     {
-        // In development the Vite server may listen on an IPv6 address, which a CSP cannot name: allow its schemes instead.
+        // En développement, Vite peut écouter sur une adresse IPv6 qu'une CSP ne sait pas nommer : on autorise ses schémas.
         $dev = Vite::isRunningHot() ? ' http: ws:' : '';
 
         return implode('; ', [

@@ -5,6 +5,11 @@ namespace Tests\Unit;
 use App\Services\ReportChartPresenter;
 use Tests\TestCase;
 
+/**
+ * Tests : Mise en forme des chiffres et des données des graphiques de la page Statistiques.
+ *
+ * @author Hamza SRAIDI
+ */
 class ReportChartPresenterTest extends TestCase
 {
     public function test_percent_uses_the_decimal_separator_of_the_locale(): void

@@ -7,6 +7,10 @@ use App\Models\OrganizationUnit;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Fabrique d'unités (cours régionales par défaut) pour les tests.
+ *
+ * @author Hamza SRAIDI
+ *
  * @extends Factory<OrganizationUnit>
  */
 class OrganizationUnitFactory extends Factory

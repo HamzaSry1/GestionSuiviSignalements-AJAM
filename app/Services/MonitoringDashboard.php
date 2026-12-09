@@ -14,14 +14,16 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Figures of the monitoring page, one method per section, read from the monitoring log and from the
- * application's own tables.
+ * Chiffres de la page Monitoring, une méthode par section (activité, performances, erreurs, sécurité,
+ * serveur), lus dans le journal de monitoring et dans les tables de l'application.
+ *
+ * Tous les chiffres portent sur la période choisie en haut de la page (1 h, 24 h, 7 j ou 30 j).
  *
  * @author Hamza SRAIDI
  */
 class MonitoringDashboard
 {
-    /** Periods offered on the page: key => [length in minutes, size of a chart bucket in minutes]. */
+    /** Périodes proposées : clé => [durée en minutes, largeur d'une barre du graphique en minutes]. */
     public const PERIODS = [
         '1h' => [60, 5],
         '24h' => [1440, 60],
@@ -29,23 +31,32 @@ class MonitoringDashboard
         '30d' => [43200, 1440],
     ];
 
-    /** A user counts as online when the session was used within this many minutes. */
+    /** Un utilisateur est compté « en ligne » si sa session a servi dans ce nombre de minutes. */
     private const ONLINE_MINUTES = 5;
 
+    /** Début de la période affichée. */
     private Carbon $since;
 
+    /**
+     * Une période inconnue est remplacée par 24h.
+     */
     public function __construct(private string $period = '24h')
     {
         $this->period = array_key_exists($period, self::PERIODS) ? $period : '24h';
         $this->since = now()->subMinutes(self::PERIODS[$this->period][0]);
     }
 
+    /**
+     * La période affichée (1h, 24h, 7d ou 30d).
+     */
     public function period(): string
     {
         return $this->period;
     }
 
     /**
+     * Les données de chaque section affichée, dans l'ordre de la page ; les sections masquées ne sont pas calculées.
+     *
      * @return array<string, mixed>
      */
     public function sections(MonitoringSetting $settings): array
@@ -63,6 +74,9 @@ class MonitoringDashboard
     }
 
     /**
+     * Activité : utilisateurs en ligne, pages vues, visiteurs, connexions, soumissions, graphiques et
+     * utilisateurs les plus actifs.
+     *
      * @return array{online: Collection<int, User>, requests: int, visitors: int, logins: int, submissions: int, chart: list<array{label: string, value: int}>, top_users: Collection<int, object>, submissions_chart: list<array{label: string, value: int}>}
      */
     public function activity(): array
@@ -91,6 +105,9 @@ class MonitoringDashboard
     }
 
     /**
+     * Performances : temps de réponse moyen et 95e centile, pages lentes, routes les plus lentes,
+     * requêtes SQL lentes et graphique des temps de réponse.
+     *
      * @return array<string, mixed>
      */
     public function performance(MonitoringSetting $settings): array
@@ -118,6 +135,8 @@ class MonitoringDashboard
     }
 
     /**
+     * Erreurs : nombre d'erreurs, réponses 5xx, dernières erreurs et erreurs regroupées par classe.
+     *
      * @return array{count: int, server_errors: int, latest: Collection<int, MonitoringEntry>, by_class: Collection<int, object>}
      */
     public function errors(): array
@@ -134,6 +153,9 @@ class MonitoringDashboard
     }
 
     /**
+     * Sécurité : connexions échouées, comptes bloqués, requêtes refusées (429 trop de requêtes, 403 interdit),
+     * comptes en attente de validation, adresses IP les plus en échec et derniers événements.
+     *
      * @return array<string, mixed>
      */
     public function security(): array
@@ -154,6 +176,9 @@ class MonitoringDashboard
     }
 
     /**
+     * Serveur : versions de PHP et Laravel, environnement, mode debug, système, mémoire, espace disque,
+     * taille de la base, OPcache, cache, sessions, file d'attente et taille du journal de monitoring.
+     *
      * @return array<string, mixed>
      */
     public function server(): array
@@ -195,7 +220,7 @@ class MonitoringDashboard
     }
 
     /**
-     * Size in bytes written for a human (1,5 Go). Number::fileSize() needs the intl extension, which is not installed here.
+     * Taille en octets écrite pour un humain (1,5 Go). Number::fileSize() a besoin de l'extension intl, absente ici.
      */
     private function fileSize(int|float $bytes): string
     {
@@ -206,7 +231,7 @@ class MonitoringDashboard
     }
 
     /**
-     * Users whose session was used in the last minutes (sessions stored in the database only).
+     * Utilisateurs dont la session a servi ces dernières minutes (seulement si les sessions sont stockées en base).
      *
      * @return Collection<int, User>
      */
@@ -225,6 +250,8 @@ class MonitoringDashboard
     }
 
     /**
+     * Les événements d'un type sur la période affichée.
+     *
      * @return Builder<MonitoringEntry>
      */
     private function entries(MonitoringEntryType $type): Builder
@@ -233,7 +260,7 @@ class MonitoringDashboard
     }
 
     /**
-     * Values of a query per time bucket of the period, empty buckets included.
+     * Valeurs d'une requête par tranche de temps de la période (une barre du graphique), tranches vides comprises.
      *
      * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
      * @return list<array{label: string, value: int}>
@@ -241,7 +268,7 @@ class MonitoringDashboard
     private function timeline(Builder $query, string $column = 'created_at', string $aggregate = 'count(*)'): array
     {
         [$minutes, $bucket] = self::PERIODS[$this->period];
-        // Rows are grouped by day, hour or minute in SQL, then gathered into the buckets of the chart.
+        // Les lignes sont groupées par jour, heure ou minute en SQL, puis rassemblées dans les tranches du graphique.
         $prefix = $bucket >= 1440 ? 10 : ($bucket >= 60 ? 13 : 16);
         $rows = (clone $query)->toBase()
             ->selectRaw("substr($column, 1, $prefix) as slot, $aggregate as value, count(*) as weight")

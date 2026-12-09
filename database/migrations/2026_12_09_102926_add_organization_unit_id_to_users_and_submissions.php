@@ -4,11 +4,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Rattache les comptes et les soumissions à une unité.
+ *
+ * @author Hamza SRAIDI
+ */
 return new class extends Migration
 {
     /**
-     * A user's unit (nullable: administrators and older accounts may have none)
-     * and the unit a submission was sent from, kept even if the user moves later.
+     * L'unité d'un utilisateur (facultative : les administrateurs et les anciens comptes peuvent ne pas
+     * en avoir) et l'unité depuis laquelle une soumission a été envoyée, gardée même si l'utilisateur change d'unité.
      */
     public function up(): void
     {

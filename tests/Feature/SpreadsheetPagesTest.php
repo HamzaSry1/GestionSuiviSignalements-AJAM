@@ -7,6 +7,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Pages des tableaux : tableau de bord, ouverture par année, création, renommage et suppression.
+ *
+ * @author Hamza SRAIDI
+ */
 class SpreadsheetPagesTest extends TestCase
 {
     use RefreshDatabase;
@@ -70,7 +75,7 @@ class SpreadsheetPagesTest extends TestCase
         $owner = User::factory()->create();
         Spreadsheet::factory()->for($owner)->create(['year' => 2026]);
 
-        // Another user's year is not visible: lookups are scoped to the current user.
+        // L'année d'un autre utilisateur n'est pas visible : la recherche se limite à l'utilisateur connecté.
         $this->actingAs(User::factory()->create())->get('/spreadsheets/2026')->assertNotFound();
     }
 

@@ -8,7 +8,10 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Measures each page and API call for the monitoring module, after the response has been sent.
+ * Mesure chaque page et chaque appel API pour le module de monitoring.
+ *
+ * La mesure est faite dans terminate(), c'est-à-dire après l'envoi de la réponse : l'utilisateur
+ * n'attend jamais l'enregistrement. Ajouté aux groupes « web » et « api » dans bootstrap/app.php.
  *
  * @author Hamza SRAIDI
  */
@@ -17,7 +20,7 @@ class RecordRequestMetrics
     public function __construct(private MonitoringRecorder $recorder) {}
 
     /**
-     * Handle an incoming request.
+     * Ne fait rien à l'aller : la requête continue normalement.
      *
      * @param  Closure(Request): (Response)  $next
      */
@@ -27,7 +30,8 @@ class RecordRequestMetrics
     }
 
     /**
-     * Records the request once the response is on its way; the automatic refresh of the monitoring page is not counted.
+     * Enregistre la requête une fois la réponse partie, avec sa durée depuis le début du traitement.
+     * Le rafraîchissement automatique de la page Monitoring n'est pas compté, pour ne pas fausser les chiffres.
      */
     public function terminate(Request $request, Response $response): void
     {

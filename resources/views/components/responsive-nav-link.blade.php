@@ -1,3 +1,4 @@
+{{-- Lien du menu de navigation sur mobile. --}}
 @props(['active'])
 
 @php

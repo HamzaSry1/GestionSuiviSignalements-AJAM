@@ -6,11 +6,16 @@ use App\Enums\OrganizationUnitType;
 use App\Models\OrganizationUnit;
 use Illuminate\Database\Seeder;
 
+/**
+ * Liste officielle des unités (php artisan db:seed --class=OrganizationUnitSeeder).
+ *
+ * @author Hamza SRAIDI
+ */
 class OrganizationUnitSeeder extends Seeder
 {
     /**
-     * The 12 regional courts of accounts (named after their region) and the
-     * 5 chambers. Safe to run again: units are matched by code.
+     * Les 12 cours régionales des comptes (nommées d'après leur région) et les 5 chambres.
+     * Peut être relancé sans risque : les unités sont retrouvées par leur code.
      */
     public function run(): void
     {

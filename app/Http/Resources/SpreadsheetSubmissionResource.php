@@ -6,10 +6,19 @@ use App\Models\SpreadsheetSubmission;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin SpreadsheetSubmission */
+/**
+ * Format JSON d'une version soumise d'un tableau, renvoyé par l'API après une soumission
+ * ou quand on consulte une soumission.
+ *
+ * @mixin SpreadsheetSubmission
+ *
+ * @author Hamza SRAIDI
+ */
 class SpreadsheetSubmissionResource extends JsonResource
 {
     /**
+     * Champs exposés ; l'auteur n'est ajouté que s'il a été chargé (nom seulement, jamais l'e-mail).
+     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array

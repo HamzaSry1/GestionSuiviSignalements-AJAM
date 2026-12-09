@@ -11,11 +11,17 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Lets administrators see users and assign each one to a regional court or
- * a chamber (routes guarded by can:access-admin).
+ * Page « Utilisateurs » de l'administration : liste des comptes, validation des nouveaux comptes
+ * et rattachement de chacun à une cour régionale ou à une chambre. Routes réservées aux administrateurs.
+ *
+ * @author Hamza SRAIDI
  */
 class UserController extends Controller
 {
+    /**
+     * Liste paginée des comptes (25 par page), avec filtres : par unité, sans unité, en attente de validation.
+     * Les comptes en attente sont affichés en premier pour être traités vite.
+     */
     public function index(Request $request): View
     {
         $unitId = $request->integer('unit') ?: null;
@@ -41,7 +47,7 @@ class UserController extends Controller
     }
 
     /**
-     * Approve a new account, which may then use the application with the unit it chose.
+     * Valide un nouveau compte : il peut dès lors utiliser l'application avec l'unité qu'il a choisie.
      */
     public function approve(User $user): RedirectResponse
     {
@@ -52,6 +58,9 @@ class UserController extends Controller
         return back()->with('status', __(':name can now use the application.', ['name' => $user->name]));
     }
 
+    /**
+     * Change la chambre ou la cour d'un utilisateur.
+     */
     public function update(UpdateUserOrganizationUnitRequest $request, User $user): RedirectResponse
     {
         $user->forceFill(['organization_unit_id' => $request->integer('organization_unit_id')])->save();

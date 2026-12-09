@@ -1,3 +1,4 @@
+{{-- Fenêtre modale générique (Alpine.js), ouverte et fermée par des événements du navigateur. --}}
 @props([
     'name',
     'show' => false,

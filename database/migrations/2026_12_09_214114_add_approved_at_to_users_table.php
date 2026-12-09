@@ -5,10 +5,15 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Ajoute la date de validation des comptes par un administrateur.
+ *
+ * @author Hamza SRAIDI
+ */
 return new class extends Migration
 {
     /**
-     * New accounts wait for an administrator's approval; the accounts already there are approved.
+     * Les nouveaux comptes attendent la validation d'un administrateur ; les comptes déjà existants sont validés.
      */
     public function up(): void
     {

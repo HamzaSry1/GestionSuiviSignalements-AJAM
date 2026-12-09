@@ -1,3 +1,4 @@
+{{-- Rapport imprimable des statistiques, mis en page en A4 pour « Enregistrer au format PDF » du navigateur, selon les réglages du Paramétrage. --}}
 @php
     $locale = app()->getLocale();
     $dir = config("app.available_locales.$locale.dir", 'ltr');
@@ -103,14 +104,14 @@
 </head>
 <body class="font-sans text-gray-800 antialiased">
     <div class="sheet">
-        {{-- Toolbar, on screen only. --}}
+        {{-- Barre d'outils, visible à l'écran seulement (pas à l'impression). --}}
         <div class="mb-6 flex items-center justify-between gap-4 print:hidden">
             <a href="{{ route('admin.reports', array_filter(['year' => $year])) }}" class="text-sm text-gray-600 underline hover:text-gray-900">{{ __('Back to the statistics') }}</a>
             <button type="button" onclick="window.print()" class="inline-flex items-center rounded-md bg-green-800 px-4 py-2 text-sm font-semibold text-white hover:bg-green-900">{{ __('Save as PDF') }}</button>
         </div>
         <p class="mb-6 rounded-md bg-amber-50 p-3 text-xs text-amber-800 ring-1 ring-amber-600/20 print:hidden">{{ __('In the print window, choose « Save as PDF » as the destination.') }}</p>
 
-        {{-- Heading band. --}}
+        {{-- Bandeau d'en-tête du rapport. --}}
         <header class="keep overflow-hidden rounded-2xl text-white" style="background: linear-gradient(135deg, #123a26 0%, #1f5135 55%, #2f6f4a 100%)">
             <div class="flex items-center gap-5 p-7">
                 <span class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow">
@@ -146,7 +147,7 @@
                 </section>
             @endif
 
-            {{-- Number of reports per unit. --}}
+            {{-- Nombre de signalements par unité. --}}
             @foreach ([$chambers, $courts] as $group)
                 @php
                     $section = 'share-'.$group['type']->value;
@@ -189,7 +190,7 @@
                 </section>
             @endforeach
 
-            {{-- Outcome proposed for the reports, on landscape pages. --}}
+            {{-- Aboutissements proposés pour les signalements, sur des pages en paysage. --}}
             @foreach ([$chambers, $courts] as $group)
                 @php
                     $section = 'outcomes-'.$group['type']->value;

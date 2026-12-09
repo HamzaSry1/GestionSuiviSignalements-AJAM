@@ -5,6 +5,18 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
+/*
+|--------------------------------------------------------------------------
+| Commandes console et tâches planifiées
+|--------------------------------------------------------------------------
+|
+| Les tâches planifiées tournent si « php artisan schedule:run » est lancé chaque minute
+| (tâche cron, ou Planificateur de tâches sous Windows).
+|
+| @author Hamza SRAIDI
+*/
+
+// Commande d'exemple de Laravel : affiche une citation.
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');

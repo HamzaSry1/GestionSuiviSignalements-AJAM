@@ -14,10 +14,15 @@ use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * Choix d'un nouveau mot de passe à partir du lien reçu par e-mail (fourni par Laravel Breeze).
+ *
+ * @author Hamza SRAIDI
+ */
 class NewPasswordController extends Controller
 {
     /**
-     * Display the password reset view.
+     * Affiche le formulaire du nouveau mot de passe (le jeton du lien est dans la requête).
      */
     public function create(Request $request): View
     {
@@ -25,7 +30,7 @@ class NewPasswordController extends Controller
     }
 
     /**
-     * Handle an incoming new password request.
+     * Vérifie le jeton et enregistre le nouveau mot de passe.
      *
      * @throws ValidationException
      */
@@ -37,9 +42,8 @@ class NewPasswordController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise we will parse the error and return the response.
+        // Tente la réinitialisation : si le jeton est valable, le mot de passe est haché et enregistré,
+        // et le jeton « se souvenir de moi » est renouvelé pour déconnecter les autres appareils.
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user) use ($request) {
@@ -52,9 +56,7 @@ class NewPasswordController extends Controller
             }
         );
 
-        // If the password was successfully reset, we will redirect the user back to
-        // the application's home authenticated view. If there is an error we can
-        // redirect them back to where they came from with their error message.
+        // En cas de succès, retour à la page de connexion ; sinon, retour au formulaire avec le message d'erreur.
         return $status == Password::PASSWORD_RESET
                     ? redirect()->route('login')->with('status', __($status))
                     : back()->withInput($request->only('email'))

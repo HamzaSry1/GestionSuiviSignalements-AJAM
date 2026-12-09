@@ -6,15 +6,24 @@ use App\Models\SpreadsheetSubmission;
 use Illuminate\Notifications\Notification;
 
 /**
- * Tells an administrator that a user submitted a spreadsheet. Stored in the
- * database and shown in the admin's notification list; the text is built at
- * display time so it follows the admin's chosen language.
+ * Notification qui prévient un administrateur qu'un utilisateur a soumis un tableau.
+ *
+ * Elle est enregistrée en base (table notifications) et compte dans la pastille rouge de « Soumissions ».
+ * On n'y stocke que des données brutes : le texte est construit à l'affichage, pour suivre la langue
+ * choisie par l'administrateur (français ou arabe).
+ *
+ * @author Hamza SRAIDI
  */
 class SpreadsheetSubmittedNotification extends Notification
 {
+    /**
+     * @param  SpreadsheetSubmission  $submission  La version soumise dont on prévient l'administrateur.
+     */
     public function __construct(public SpreadsheetSubmission $submission) {}
 
     /**
+     * Canal d'envoi : la base de données seulement (pas d'e-mail).
+     *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
@@ -23,6 +32,8 @@ class SpreadsheetSubmittedNotification extends Notification
     }
 
     /**
+     * Données enregistrées avec la notification.
+     *
      * @return array{submission_id:int, spreadsheet_id:int, year:int, title:string, user_name:string}
      */
     public function toArray(object $notifiable): array

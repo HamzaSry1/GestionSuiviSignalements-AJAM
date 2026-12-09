@@ -10,6 +10,11 @@ use App\Services\SpreadsheetService;
 use Mockery;
 use Tests\TestCase;
 
+/**
+ * Tests : Règles métier des tableaux : titre et grille par défaut, normalisation de la grille.
+ *
+ * @author Hamza SRAIDI
+ */
 class SpreadsheetServiceTest extends TestCase
 {
     protected function tearDown(): void

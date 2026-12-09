@@ -7,6 +7,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : API des tableaux : création, lecture, enregistrement, suppression et validation des données.
+ *
+ * @author Hamza SRAIDI
+ */
 class SpreadsheetApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -55,7 +60,7 @@ class SpreadsheetApiTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('year');
 
-        // Another user may still use the same year.
+        // Un autre utilisateur peut toujours utiliser la même année.
         $this->actingAs(User::factory()->create())->postJson('/api/v1/spreadsheets', ['year' => 2026])
             ->assertCreated();
     }

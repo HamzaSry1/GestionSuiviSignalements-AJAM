@@ -8,10 +8,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * Changement du mot de passe depuis la page Profil (fourni par Laravel Breeze).
+ *
+ * @author Hamza SRAIDI
+ */
 class PasswordController extends Controller
 {
     /**
-     * Update the user's password.
+     * Vérifie le mot de passe actuel, puis enregistre le nouveau (haché, jamais en clair).
+     * Le nouveau mot de passe doit respecter la règle définie dans AppServiceProvider
+     * (10 caractères minimum, majuscules, minuscules et chiffres).
      */
     public function update(Request $request): RedirectResponse
     {

@@ -1,3 +1,9 @@
+/**
+ * Point d'entrée JavaScript de toutes les pages (compilé par Vite) : démarre Alpine.js, la boîte de
+ * confirmation et les composants des pages d'administration.
+ *
+ * @author Hamza SRAIDI
+ */
 import Alpine from 'alpinejs';
 import './confirm-dialog';
 import monitoring from './monitoring';

@@ -1,3 +1,4 @@
+{{-- Bouton de la barre d'outils du tableur : porte la commande à exécuter (data-cmd) et son infobulle. --}}
 @props(['cmd', 'label', 'value' => null, 'toggles' => null])
 
 <button type="button"

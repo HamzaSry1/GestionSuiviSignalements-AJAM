@@ -10,6 +10,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
+/**
+ * Tests : Soumission d'un tableau à l'administration : copie figée, notification et consultation par les administrateurs.
+ *
+ * @author Hamza SRAIDI
+ */
 class SpreadsheetSubmissionTest extends TestCase
 {
     use RefreshDatabase;
@@ -83,13 +88,13 @@ class SpreadsheetSubmissionTest extends TestCase
         $sheet = Spreadsheet::factory()->create(['cells' => [['submitted']]]);
         $this->actingAs($sheet->user)->postJson("/api/v1/spreadsheets/{$sheet->id}/submissions")->assertCreated();
 
-        // The user keeps working on the draft after submitting.
+        // L'utilisateur continue de modifier son brouillon après la soumission.
         $this->putJson("/api/v1/spreadsheets/{$sheet->id}", ['cells' => [['draft in progress']]])->assertOk();
 
-        // Admins cannot open the live draft...
+        // Les administrateurs ne peuvent pas ouvrir le brouillon en cours...
         $this->actingAs($admin)->getJson("/api/v1/spreadsheets/{$sheet->id}")->assertForbidden();
 
-        // ...only the submitted snapshot.
+        // ...seulement la copie soumise.
         $submission = SpreadsheetSubmission::query()->sole();
         $this->getJson("/api/v1/submissions/{$submission->id}")
             ->assertOk()

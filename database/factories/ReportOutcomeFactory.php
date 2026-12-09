@@ -6,12 +6,16 @@ use App\Models\ReportOutcome;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Fabrique d'aboutissements pour les tests.
+ *
+ * @author Hamza SRAIDI
+ *
  * @extends Factory<ReportOutcome>
  */
 class ReportOutcomeFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * État par défaut du modèle.
      *
      * @return array<string, mixed>
      */

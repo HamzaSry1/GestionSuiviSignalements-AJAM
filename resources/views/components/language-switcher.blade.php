@@ -1,3 +1,4 @@
+{{-- Sélecteur de langue (français / arabe). --}}
 <nav {{ $attributes->merge(['class' => 'flex items-center gap-1 text-sm']) }} aria-label="{{ __('Language') }}">
     @foreach (config('app.available_locales') as $code => $locale)
         @if (app()->getLocale() === $code)

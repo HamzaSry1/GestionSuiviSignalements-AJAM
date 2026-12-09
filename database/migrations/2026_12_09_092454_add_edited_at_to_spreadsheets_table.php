@@ -4,11 +4,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Ajoute aux tableaux la date de la dernière modification du contenu.
+ *
+ * @author Hamza SRAIDI
+ */
 return new class extends Migration
 {
     /**
-     * When the cells last changed (a rename does not count), used to tell
-     * whether the sheet has changes made after its last submission.
+     * Date du dernier changement des cellules (un renommage ne compte pas) : sert à savoir si le
+     * tableau a été modifié depuis sa dernière soumission.
      */
     public function up(): void
     {

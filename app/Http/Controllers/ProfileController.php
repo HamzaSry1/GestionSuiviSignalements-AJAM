@@ -9,10 +9,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
+/**
+ * Page « Profil » : nom, adresse e-mail et suppression du compte (fournie par Laravel Breeze).
+ *
+ * @author Hamza SRAIDI
+ */
 class ProfileController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * Affiche le formulaire du profil de l'utilisateur connecté.
      */
     public function edit(Request $request): View
     {
@@ -22,7 +27,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the user's profile information.
+     * Enregistre le nom et l'e-mail. Si l'e-mail change, il doit être vérifié à nouveau.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
@@ -38,7 +43,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account.
+     * Supprime le compte après confirmation du mot de passe, puis ferme la session.
      */
     public function destroy(Request $request): RedirectResponse
     {

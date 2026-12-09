@@ -11,15 +11,23 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Read-only metrics for the admin dashboard. Content metrics only look at what
- * users submitted (the latest submission of each sheet), never at drafts.
+ * Indicateurs de la page « Vue d'ensemble » de l'administration (lecture seule).
+ *
+ * Les indicateurs de contenu ne regardent que ce que les utilisateurs ont soumis (la dernière
+ * soumission de chaque tableau), jamais les brouillons en cours d'édition.
+ *
+ * @author Hamza SRAIDI
  */
 class SpreadsheetStatisticsService
 {
-    /** Users who submitted a sheet within this many days count as active. */
+    /** Un utilisateur qui a soumis un tableau dans ce nombre de jours compte comme actif. */
     public const ACTIVE_DAYS = 30;
 
     /**
+     * Tous les indicateurs de la vue d'ensemble : comptes, tableaux créés et soumis, tableaux en attente
+     * de soumission, utilisateurs actifs, cellules et lignes remplies, répartition par année et par unité,
+     * utilisateurs les plus actifs et dernières soumissions.
+     *
      * @return array{
      *     users: int,
      *     spreadsheets: int,
@@ -77,8 +85,8 @@ class SpreadsheetStatisticsService
     }
 
     /**
-     * Every unit with its users, created spreadsheets, submitted spreadsheets
-     * (latest version of each, counted for the unit it was sent from) and last submission.
+     * Chaque unité avec son nombre d'utilisateurs, de tableaux créés, de tableaux soumis (dernière version
+     * de chacun, comptée pour l'unité depuis laquelle il a été envoyé) et la date de sa dernière soumission.
      *
      * @return Collection<int, OrganizationUnit>
      */
@@ -99,7 +107,7 @@ class SpreadsheetStatisticsService
     }
 
     /**
-     * The most recent submission of each spreadsheet.
+     * La soumission la plus récente de chaque tableau (requête réutilisée par d'autres services).
      *
      * @return Builder<SpreadsheetSubmission>
      */
@@ -112,8 +120,8 @@ class SpreadsheetStatisticsService
     }
 
     /**
-     * Count non-empty cells and rows holding at least one value in the latest
-     * submissions, streamed in chunks so memory stays flat.
+     * Compte les cellules remplies et les lignes contenant au moins une valeur dans les dernières
+     * soumissions. Les soumissions sont lues par paquets de 100, pour que la mémoire reste stable.
      *
      * @return array{0:int, 1:int}
      */

@@ -3,7 +3,7 @@
     <head>
         @include('partials.head')
 
-        <!-- Scripts -->
+        {{-- Feuilles de style et scripts compilés par Vite --}}
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('head')
     </head>
@@ -11,7 +11,7 @@
         <div class="min-h-screen bg-gray-100">
             @include('layouts.navigation')
 
-            <!-- Page Heading -->
+            {{-- Titre de la page --}}
             @isset($header)
                 <header class="bg-white shadow print:shadow-none">
                     <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
@@ -20,12 +20,12 @@
                 </header>
             @endisset
 
-            <!-- Page Content -->
+            {{-- Contenu de la page --}}
             <main>
                 {{ $slot }}
             </main>
 
-            {{-- Gestion et suivi des signalements, developed by Hamza SRAIDI. --}}
+            {{-- Gestion et suivi des signalements, développé par Hamza SRAIDI. --}}
         </div>
         <x-confirm-dialog />
     </body>

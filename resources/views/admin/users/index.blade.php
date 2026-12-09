@@ -1,3 +1,4 @@
+{{-- Page « Utilisateurs » : liste des comptes, validation des nouveaux comptes et choix de la chambre ou de la cour de chacun. --}}
 <x-app-layout :title="__('Users')">
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">

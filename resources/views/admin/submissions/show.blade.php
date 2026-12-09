@@ -1,3 +1,4 @@
+{{-- Consultation en lecture seule d'une soumission : la grille telle que l'utilisateur l'a envoyée, avec sa mise en forme. --}}
 <x-app-layout :title="$submission->year.' — '.$submission->title">
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">

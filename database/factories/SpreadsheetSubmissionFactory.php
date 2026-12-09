@@ -7,6 +7,10 @@ use App\Models\SpreadsheetSubmission;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Fabrique de soumissions pour les tests.
+ *
+ * @author Hamza SRAIDI
+ *
  * @extends Factory<SpreadsheetSubmission>
  */
 class SpreadsheetSubmissionFactory extends Factory

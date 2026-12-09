@@ -1,6 +1,6 @@
 @props(['units', 'selected' => null, 'placeholder' => null])
 
-{{-- Units grouped by type: regional courts of accounts, then chambers. --}}
+{{-- Liste des unités groupées par type : cours régionales des comptes, puis chambres. --}}
 <select {{ $attributes->merge(['class' => 'rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500']) }}>
     @if ($placeholder)
         <option value="">{{ $placeholder }}</option>

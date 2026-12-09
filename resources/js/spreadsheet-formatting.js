@@ -1,7 +1,15 @@
 import Handsontable from 'handsontable';
 
-// Cell formatting kept with the sheet: merged cells, frozen panes and CSS
-// classes. The server accepts only these class names (App\Services\SpreadsheetFormatting).
+/**
+ * Mise en forme des cellules du tableur, enregistrée avec le tableau : cellules fusionnées, volets figés
+ * et classes CSS (police, couleurs, alignement, formats de nombre, tableaux, bordures).
+ * Le serveur n'accepte que ces noms de classes (App\Services\SpreadsheetFormatting).
+ *
+ * Ce module fournit les options de restauration, la lecture de la mise en forme, le menu contextuel
+ * et les commandes de la barre d'outils.
+ *
+ * @author Hamza SRAIDI
+ */
 const COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray'];
 const CLASS_NAMES = new Set([
     'htLeft', 'htCenter', 'htRight', 'htJustify', 'htTop', 'htMiddle', 'htBottom',
@@ -14,7 +22,7 @@ const CLASS_NAMES = new Set([
 
 const TABLE_CLASSES = ['ht-table', 'ht-table-head', 'ht-table-band', 'ht-border', 'ht-edge-top', 'ht-edge-start'];
 
-/** Classes that exclude each other: setting one removes the others. */
+/** Classes qui s'excluent : en poser une retire les autres du même groupe. */
 const GROUPS = {
     align: (name) => ['htLeft', 'htCenter', 'htRight', 'htJustify'].includes(name),
     valign: (name) => ['htTop', 'htMiddle', 'htBottom'].includes(name),
@@ -28,7 +36,7 @@ const MAX_FROZEN_ROWS = 100;
 const MAX_FROZEN_COLS = 50;
 
 /**
- * Grid options that restore saved formatting, skipping anything outside the grid.
+ * Options du tableur qui restaurent la mise en forme enregistrée, en ignorant ce qui sort de la grille.
  */
 export function formattingOptions(formatting, rowCount, colCount) {
     const inside = ({ row, col }) => row < rowCount && col < colCount;
@@ -44,7 +52,7 @@ export function formattingOptions(formatting, rowCount, colCount) {
 }
 
 /**
- * Reads the formatting back from the grid, in the shape the API stores.
+ * Relit la mise en forme depuis le tableur, sous la forme enregistrée par l'API.
  */
 export function serializeFormatting(hot) {
     const classes = [];
@@ -65,8 +73,8 @@ export function serializeFormatting(hot) {
 }
 
 /**
- * A text renderer that also applies the number formats (number, integer,
- * percentage, currency) chosen in the toolbar.
+ * Affichage du texte des cellules qui applique aussi les formats de nombre (nombre, entier,
+ * pourcentage, monnaie) choisis dans la barre d'outils.
  */
 export function createRenderer(locale) {
     const formats = {
@@ -88,8 +96,8 @@ export function createRenderer(locale) {
 }
 
 /**
- * Context menu: Handsontable's row/column, alignment and merge entries,
- * plus table, border, bold and clear-formatting entries.
+ * Menu contextuel (clic droit) : les entrées de Handsontable pour les lignes, colonnes, l'alignement et
+ * la fusion, plus les entrées tableau, bordure, gras et effacement de la mise en forme.
  */
 export function contextMenuItems(hot, t) {
     const run = (action) => (key, selection) => action(hot, rangesFromSelection(selection));
@@ -119,8 +127,8 @@ export function contextMenuItems(hot, t) {
 }
 
 /**
- * Toolbar commands. Each gets the grid, the selected ranges and the
- * button's value; the ones that need a selection say so.
+ * Commandes de la barre d'outils. Chacune reçoit le tableur, les plages sélectionnées et la valeur
+ * du bouton ; celles qui ont besoin d'une sélection l'indiquent.
  */
 export const commands = {
     undo: { run: (hot) => hot.undo() },
@@ -145,12 +153,12 @@ export const commands = {
     'remove-cols': { needsSelection: true, run: (hot, ranges) => removeLines(hot, ranges, 'col') },
 };
 
-/** The grid's current selection as plain ranges, or an empty list. */
+/** La sélection actuelle du tableur sous forme de plages simples, ou une liste vide. */
 export function selectedRanges(hot) {
     return (hot.getSelectedRange() ?? []).map((range) => normalize(range.from, range.to));
 }
 
-/** Class names on the active cell, plus "frozen" when panes are frozen. */
+/** Classes de la cellule active, plus « frozen » quand des volets sont figés (pour allumer les boutons). */
 export function activeClassNames(hot) {
     const cell = hot.getSelectedRangeLast()?.highlight;
     const names = cell && cell.row >= 0 && cell.col >= 0 ? classNames(hot.getCellMeta(cell.row, cell.col).className) : [];
@@ -162,14 +170,14 @@ export function activeClassNames(hot) {
     return names;
 }
 
-/** Which class of a group (size, number…) the active cell has, or ''. */
+/** La classe d'un groupe (taille, nombre…) portée par la cellule active, ou ''. */
 export function activeGroupClass(names, group) {
     return names.find(GROUPS[group]) ?? '';
 }
 
 /**
- * Turns each range into a table: bordered cells, a coloured header row and
- * banded rows, like Excel's "Format as Table".
+ * Transforme chaque plage en tableau : cellules bordées, ligne d'en-tête colorée et lignes alternées,
+ * comme « Mettre sous forme de tableau » d'Excel.
  */
 export function formatAsTable(hot, ranges) {
     updateClasses(hot, ranges, (names, row, col, range) => {
@@ -185,7 +193,7 @@ export function formatAsTable(hot, ranges) {
     });
 }
 
-/** Adds a class to every selected cell, or removes it if they all have it. */
+/** Ajoute une classe à toutes les cellules sélectionnées, ou la retire si elles l'ont toutes. */
 export function toggleClass(hot, ranges, name, withEdges = false) {
     let allHaveIt = true;
     for (const range of ranges) {
@@ -201,12 +209,12 @@ export function toggleClass(hot, ranges, name, withEdges = false) {
     });
 }
 
-/** Replaces the class of one group (alignment, size, colour…); '' removes it. */
+/** Remplace la classe d'un groupe (alignement, taille, couleur…) ; '' la retire. */
 export function setGroupClass(hot, ranges, group, name) {
     updateClasses(hot, ranges, (names) => [...names.filter((existing) => !GROUPS[group](existing)), ...(name ? [name] : [])]);
 }
 
-/** Removes classes and merged cells from the selected cells. */
+/** Retire les classes et les fusions des cellules sélectionnées. */
 export function clearFormatting(hot, ranges) {
     const mergeCells = hot.getPlugin('mergeCells');
     for (const range of ranges) {
@@ -229,8 +237,8 @@ function toggleMerge(hot, ranges) {
     hot.render();
 }
 
-// Like Excel: freeze the rows above and the columns before the active cell
-// (the first row when A1 is active); a second click unfreezes.
+// Comme Excel : fige les lignes au-dessus et les colonnes avant la cellule active
+// (la première ligne si A1 est active) ; un second clic libère les volets.
 function toggleFreeze(hot) {
     const settings = hot.getSettings();
     if (settings.fixedRowsTop || settings.fixedColumnsStart) {
@@ -249,7 +257,7 @@ function toggleFreeze(hot) {
     });
 }
 
-// Delete from the end so earlier indexes stay valid.
+// Supprime en partant de la fin pour que les index précédents restent valables.
 function removeLines(hot, ranges, axis) {
     const indexes = new Set();
     for (const range of ranges) {
@@ -284,7 +292,7 @@ function rangesFromSelection(selection) {
     return (selection ?? []).map(({ start, end }) => normalize(start, end));
 }
 
-// Header clicks select from index -1: clamp to the first real row/column.
+// Un clic sur un en-tête sélectionne à partir de l'index -1 : on ramène à la première vraie ligne/colonne.
 function normalize(from, to) {
     return {
         fromRow: Math.max(0, Math.min(from.row, to.row)),

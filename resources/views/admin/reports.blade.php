@@ -1,3 +1,4 @@
+{{-- Page « Statistiques » : signalements par chambre et par cour régionale, aboutissements proposés, filtre par année et bouton d'export PDF. --}}
 <x-app-layout :title="__('Report statistics')">
     @push('head')
         @vite('resources/js/charts.js')
@@ -46,7 +47,7 @@
             </div>
         </div>
 
-        {{-- Letterhead of the PDF export. --}}
+        {{-- En-tête officiel de l'export PDF. --}}
         <div class="hidden print:flex items-center gap-4 border-b-2 border-green-800 pb-4">
             <x-application-logo class="h-16 w-16" />
             <div class="flex-1">
@@ -80,7 +81,7 @@
                 </div>
             @endif
 
-            {{-- Number of reports per unit: one block per kind of unit. --}}
+            {{-- Nombre de signalements par unité : un bloc par type d'unité. --}}
             @foreach ([$chambers, $courts] as $group)
                 @php
                     $units = $group['units'];
@@ -122,7 +123,7 @@
                 </article>
             @endforeach
 
-            {{-- Outcome proposed for the reports, per unit: one block per kind of unit. --}}
+            {{-- Aboutissements proposés pour les signalements, par unité : un bloc par type d'unité. --}}
             @foreach ([$chambers, $courts] as $group)
                 @php
                     $outcomes = array_keys($group['outcomes']);

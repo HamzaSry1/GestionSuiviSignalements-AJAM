@@ -1,3 +1,4 @@
+{{-- Tableau de bord de l'utilisateur : ses tableaux annuels, leur état de soumission et la création d'un nouveau tableau. --}}
 <x-app-layout :title="__('Dashboard')">
     <x-slot name="header">
         <div class="flex flex-wrap items-center gap-3">

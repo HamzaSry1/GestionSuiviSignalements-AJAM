@@ -22,12 +22,19 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
 /**
+ * Configuration générale de l'application, exécutée au démarrage de chaque requête.
+ *
+ * - Liaisons interface => implémentation (inversion des dépendances).
+ * - Droit « access-admin », réservé aux administrateurs.
+ * - HTTPS forcé et erreurs détaillées masquées en production.
+ * - Règles des mots de passe, limites de requêtes et branchement du module de monitoring.
+ *
  * @author Hamza SRAIDI
  */
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Interface => implementation bindings (dependency inversion).
+     * Liaisons interface => implémentation : quand une classe demande l'interface, Laravel fournit l'implémentation.
      *
      * @var array<class-string, class-string>
      */
@@ -36,16 +43,16 @@ class AppServiceProvider extends ServiceProvider
     ];
 
     /**
-     * Register any application services.
+     * Enregistre les services dans le conteneur de Laravel.
      */
     public function register(): void
     {
-        // One recorder per request: it buffers the monitoring entries until the response is sent.
+        // Un enregistreur par requête : il garde les événements de monitoring en mémoire jusqu'à l'envoi de la réponse.
         $this->app->scoped(MonitoringRecorder::class);
     }
 
     /**
-     * Bootstrap any application services.
+     * Configure l'application une fois tous les services enregistrés.
      */
     public function boot(): void
     {
@@ -53,7 +60,7 @@ class AppServiceProvider extends ServiceProvider
 
         if ($this->app->isProduction()) {
             URL::forceHttps();
-            // Never show stack traces to visitors in production, even if APP_DEBUG was left on.
+            // En production, ne jamais montrer le détail des erreurs aux visiteurs, même si APP_DEBUG est resté activé.
             config(['app.debug' => false]);
         }
 
@@ -64,7 +71,8 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Feeds the monitoring module: slow SQL queries and sign-in events, written once the response is sent.
+     * Alimente le module de monitoring : requêtes SQL lentes et événements de connexion (réussie, échouée,
+     * compte bloqué). Tout est écrit en base en une fois, après l'envoi de la réponse.
      */
     private function configureMonitoring(): void
     {
@@ -86,20 +94,21 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Limits against password guessing and request floods, per IP address and per account.
+     * Limites contre la recherche de mots de passe par essais et contre l'envoi massif de requêtes,
+     * par adresse IP et par compte.
      */
     private function configureRateLimiting(): void
     {
-        // On top of the 5 tries per e-mail address of LoginRequest: 20 tries a minute per IP address, whatever the e-mail.
+        // En plus des 5 essais par adresse e-mail de LoginRequest : 20 essais par minute et par adresse IP, quel que soit l'e-mail.
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(20)->by($request->ip()));
 
-        // Registration and password reset forms.
+        // Formulaires d'inscription et de réinitialisation du mot de passe.
         RateLimiter::for('auth-forms', fn (Request $request): array => [
             Limit::perMinute(5)->by($request->ip()),
             Limit::perHour(30)->by($request->ip()),
         ]);
 
-        // API used by the pages (autosave every 1.5 s at most): per account, or per IP address before sign-in.
+        // API utilisée par les pages (enregistrement automatique au plus toutes les 1,5 s) : par compte, ou par adresse IP avant connexion.
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
     }
 }

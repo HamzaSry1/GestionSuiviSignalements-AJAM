@@ -8,6 +8,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
+/**
+ * Tests : Commande app:create-unit-users : un compte par unité et fichier CSV des identifiants.
+ *
+ * @author Hamza SRAIDI
+ */
 class CreateUnitUsersTest extends TestCase
 {
     use RefreshDatabase;

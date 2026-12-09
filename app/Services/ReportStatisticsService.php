@@ -9,18 +9,25 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * Figures on the reports (signalements) users submitted, computed in SQL on the
- * reports table. Only the reports of the latest submission of each spreadsheet
- * count, for the unit the spreadsheet was submitted from.
+ * Chiffres de la page Statistiques sur les signalements soumis, calculés en SQL sur la table reports.
+ *
+ * Seuls comptent les signalements de la dernière soumission de chaque tableau, rattachés à l'unité
+ * depuis laquelle le tableau a été soumis. Les résultats sont groupés par type d'unité (chambres,
+ * cours régionales) puis par unité, avec la répartition des aboutissements proposés.
+ *
+ * @author Hamza SRAIDI
  */
 class ReportStatisticsService
 {
-    /** Header of the column holding the outcome proposed for each report. */
+    /** Titre (en arabe) de la colonne qui contient l'aboutissement proposé pour chaque signalement. */
     public const OUTCOME_HEADER = 'المآل المقترح تخصيصه للشكاية';
 
     public function __construct(private SpreadsheetStatisticsService $statistics) {}
 
     /**
+     * Toutes les données de la page Statistiques pour une année (ou toutes les années si null) :
+     * années disponibles, total, signalements sans unité, et pour chaque groupe ses unités et ses aboutissements.
+     *
      * @return array{
      *     years: list<int>,
      *     total: int,
@@ -35,14 +42,14 @@ class ReportStatisticsService
      */
     public function report(?int $year = null): array
     {
-        // SELECT s.organization_unit_id, COUNT(*) FROM reports ... GROUP BY s.organization_unit_id
+        // Nombre de signalements par unité : SELECT s.organization_unit_id, COUNT(*) ... GROUP BY s.organization_unit_id
         $reportsPerUnit = $this->currentReports($year)
             ->selectRaw('spreadsheet_submissions.organization_unit_id as unit_id, count(*) as total')
             ->groupBy('spreadsheet_submissions.organization_unit_id')
             ->toBase()
             ->get();
 
-        // SELECT s.organization_unit_id, o.label, COUNT(*) FROM reports ... GROUP BY s.organization_unit_id, o.label
+        // Nombre par unité et par aboutissement : ... GROUP BY s.organization_unit_id, o.label
         $outcomesPerUnit = $this->currentReports($year)
             ->leftJoin('report_outcomes', 'report_outcomes.id', '=', 'reports.report_outcome_id')
             ->selectRaw('spreadsheet_submissions.organization_unit_id as unit_id, report_outcomes.label as outcome, count(*) as total')
@@ -56,6 +63,7 @@ class ReportStatisticsService
         }
         $totals = $reportsPerUnit->pluck('total', 'unit_id')->map(fn ($total): int => (int) $total);
 
+        // Chaque unité apparaît, même sans signalement (avec 0), dans son groupe.
         $units = OrganizationUnit::query()->ordered()->get();
         $groups = [];
         foreach ([OrganizationUnitType::Chamber, OrganizationUnitType::RegionalCourt] as $type) {
@@ -71,7 +79,7 @@ class ReportStatisticsService
                     $outcomes[$outcome] = ($outcomes[$outcome] ?? 0) + $count;
                 }
             }
-            // Most frequent first; ties by label, with "not specified" last.
+            // Le plus fréquent d'abord ; à égalité, par libellé, et « Non précisé » en dernier.
             $notSpecified = __('Not specified');
             uksort($outcomes, fn (string $a, string $b): int => [$outcomes[$b], $a === $notSpecified ? 1 : 0, $a] <=> [$outcomes[$a], $b === $notSpecified ? 1 : 0, $b]);
 
@@ -92,7 +100,8 @@ class ReportStatisticsService
     }
 
     /**
-     * Reports of the latest submission of each spreadsheet, joined to their submission.
+     * Requête de base : les signalements de la dernière soumission de chaque tableau, joints à leur
+     * soumission, filtrés par année si demandé.
      *
      * @return Builder<Report>
      */

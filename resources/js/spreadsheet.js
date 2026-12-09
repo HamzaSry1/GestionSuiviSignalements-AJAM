@@ -1,3 +1,12 @@
+/**
+ * Tableur des tableaux annuels (page spreadsheets/show), basé sur Handsontable.
+ *
+ * Charge la grille et sa mise en forme depuis l'API, enregistre automatiquement chaque modification
+ * (au plus toutes les 1,5 s), gère la barre d'outils, les raccourcis clavier, la langue (français ou
+ * arabe, de droite à gauche) et la soumission du tableau à l'administration.
+ *
+ * @author Hamza SRAIDI
+ */
 import Handsontable from 'handsontable';
 import { registerAllModules } from 'handsontable/registry';
 import { registerLanguageDictionary, arAR, frFR } from 'handsontable/i18n';
@@ -20,15 +29,15 @@ registerAllModules();
 registerLanguageDictionary(arAR);
 registerLanguageDictionary(frFR);
 
-// 'non-commercial-and-evaluation' is only for non-commercial use and evaluation,
-// and Handsontable 19+ no longer accepts it (the package is pinned to 18.1.x).
-// For commercial use, buy a license and set VITE_HANDSONTABLE_LICENSE_KEY in .env.
+// 'non-commercial-and-evaluation' n'est valable que pour un usage non commercial et l'évaluation,
+// et Handsontable 19+ ne l'accepte plus (le paquet est donc bloqué en 18.1.x).
+// Pour un usage commercial, acheter une licence et renseigner VITE_HANDSONTABLE_LICENSE_KEY dans .env.
 const LICENSE_KEY = import.meta.env.VITE_HANDSONTABLE_LICENSE_KEY || 'non-commercial-and-evaluation';
 const AUTOSAVE_DELAY_MS = 1500;
 
-// Same-origin requests carry the session cookie; Sanctum treats them as
-// stateful (first-party SPA) calls and checks the CSRF token from the page.
-// Declared before init() runs: a const used earlier throws in dev mode.
+// Les requêtes vers le même site portent le cookie de session ; Sanctum les traite comme des appels
+// « stateful » (SPA du même domaine) et vérifie le jeton CSRF de la page.
+// Déclaré avant l'appel à init() : une constante utilisée avant sa déclaration plante en développement.
 const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content;
 
 const container = document.getElementById('spreadsheet');
@@ -126,7 +135,7 @@ async function init(el) {
     hot.addHook('afterMergeCells', (range, parent, auto) => !auto && markDirty('merge'));
     hot.addHook('afterUnmergeCells', (range, auto) => !auto && markDirty('unmerge'));
 
-    // Toolbar: every control carries data-cmd (and data-value) for a command.
+    // Barre d'outils : chaque bouton porte data-cmd (et data-value) qui désigne une commande.
     const toolbar = document.getElementById('spreadsheet-toolbar');
     const runCommand = (name, value) => {
         const command = commands[name];
@@ -159,7 +168,7 @@ async function init(el) {
     });
     hot.addHook('afterSelectionEnd', refreshToolbar);
 
-    // Excel shortcuts for the most used styles.
+    // Raccourcis Excel pour les styles les plus utilisés (Ctrl+B, Ctrl+I, Ctrl+U...).
     const shortcuts = { b: 'ht-bold', i: 'ht-italic', u: 'ht-underline' };
     hot.addHook('beforeKeyDown', (event) => {
         const name = shortcuts[event.key?.toLowerCase()];
@@ -181,8 +190,8 @@ async function init(el) {
         if (dirty || saving) event.preventDefault();
     });
 
-    // Submitting first saves pending edits, so the administration receives
-    // exactly what the user sees.
+    // Avant de soumettre, on enregistre les modifications en attente, pour que l'administration reçoive
+    // exactement ce que l'utilisateur voit.
     const submitButton = document.getElementById('submit-button');
     const submissionStatus = document.getElementById('submission-status');
     const submitUrl = el.dataset.submitUrl;
@@ -254,7 +263,7 @@ async function request(method, url, body) {
 const STATUS_DOT = { ok: 'bg-green-500', busy: 'bg-amber-400', error: 'bg-red-500' };
 
 /**
- * Shows the autosave state as a coloured dot and a short label.
+ * Affiche l'état de l'enregistrement automatique : une pastille colorée et un court message.
  *
  * @param {string} text
  * @param {'ok'|'busy'|'error'} state

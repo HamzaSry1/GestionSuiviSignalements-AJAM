@@ -8,9 +8,14 @@ use App\Models\User;
 use Illuminate\Console\Command;
 
 /**
- * Creates one account per regional court and chamber and writes their
- * credentials to a CSV file. Passwords are random and only ever shown in
- * that file, so they never end up in the code or the repository.
+ * Commande « php artisan app:create-unit-users » : crée un compte par cour régionale et par chambre
+ * et écrit leurs identifiants dans un fichier CSV.
+ *
+ * Les mots de passe sont aléatoires et n'apparaissent que dans ce fichier : ils ne sont jamais
+ * dans le code ni dans le dépôt. Relancer la commande ne touche pas aux comptes existants,
+ * sauf avec --reset qui leur donne un nouveau mot de passe.
+ *
+ * @author Hamza SRAIDI
  */
 class CreateUnitUsers extends Command
 {
@@ -21,6 +26,10 @@ class CreateUnitUsers extends Command
 
     protected $description = 'Create one user per regional court and chamber and export their credentials to CSV';
 
+    /**
+     * Parcourt les unités, crée (ou réinitialise) le compte de chacune avec l'adresse <code>@<domaine>,
+     * puis écrit le CSV et affiche le tableau récapitulatif.
+     */
     public function handle(): int
     {
         $units = OrganizationUnit::query()->ordered()->get();
@@ -67,14 +76,17 @@ class CreateUnitUsers extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * Nom du compte : « CRC <nom> » pour une cour régionale, le nom de la chambre sinon.
+     */
     private function accountName(OrganizationUnit $unit): string
     {
         return $unit->type === OrganizationUnitType::RegionalCourt ? 'CRC '.$unit->name_fr : $unit->name_fr;
     }
 
     /**
-     * 14 characters with upper and lower case letters and digits, without
-     * look-alike characters (0/O, 1/l/I) so it can be typed from a printout.
+     * Mot de passe de 14 caractères avec majuscules, minuscules et chiffres, sans les caractères
+     * qui se ressemblent (0/O, 1/l/I), pour pouvoir le recopier depuis une impression.
      */
     private function randomPassword(): string
     {
@@ -91,8 +103,8 @@ class CreateUnitUsers extends Command
     }
 
     /**
-     * UTF-8 with a byte order mark and ";" separators, so Excel opens the
-     * accents and the Arabic names correctly.
+     * Écrit le CSV en UTF-8 avec BOM et séparateur « ; », pour qu'Excel affiche correctement
+     * les accents et les noms en arabe.
      *
      * @param  list<list<string>>  $rows
      */

@@ -1,6 +1,6 @@
 @props(['id', 'kind', 'type', 'data'])
 
-{{-- Chart drawn by resources/js/charts.js, with the type chosen in the report settings. --}}
+{{-- Graphique dessiné par resources/js/charts.js, avec le type choisi dans le Paramétrage. --}}
 <figure id="{{ $id }}" data-chart="{{ $kind }}" data-type="{{ $type }}" {{ $attributes }}>
     <script type="application/json">@json($data)</script>
     <div data-chart-canvas class="min-h-24"></div>

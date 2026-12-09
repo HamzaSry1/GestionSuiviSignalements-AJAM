@@ -11,6 +11,19 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Routes d'authentification (adaptées de Laravel Breeze)
+|--------------------------------------------------------------------------
+|
+| Inscription, connexion, mot de passe oublié, vérification de l'e-mail, confirmation
+| du mot de passe et déconnexion. Les formulaires sensibles sont limités en nombre d'essais
+| (throttle:login et throttle:auth-forms, définis dans AppServiceProvider).
+|
+| @author Hamza SRAIDI
+*/
+
+// Pages réservées aux visiteurs non connectés.
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');

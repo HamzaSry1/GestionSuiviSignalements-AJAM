@@ -9,6 +9,11 @@ use App\Services\SpreadsheetStatisticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Administration : accès réservé, page d'accueil des administrateurs, vue d'ensemble et exactitude de ses chiffres.
+ *
+ * @author Hamza SRAIDI
+ */
 class AdminStatisticsTest extends TestCase
 {
     use RefreshDatabase;
@@ -61,7 +66,7 @@ class AdminStatisticsTest extends TestCase
         $bobSheet = Spreadsheet::factory()->for($bob)->create(['year' => 2026]);
         $bobOld = Spreadsheet::factory()->for($bob)->create(['year' => 2020]);
 
-        // Two versions of Alice's sheet: only the latest one counts.
+        // Deux versions du tableau d'Alice : seule la dernière compte.
         SpreadsheetSubmission::factory()->for($aliceSheet)->for($alice)->create(['cells' => [['old', 'old', 'old']], 'submitted_at' => now()->subDay()]);
         SpreadsheetSubmission::factory()->for($aliceSheet)->for($alice)->create(['cells' => [['a', null, 3], [null, null, null], ['', 'b', null]]]);
         SpreadsheetSubmission::factory()->for($bobSheet)->for($bob)->create(['cells' => [[1]], 'submitted_at' => now()->subHour()]);

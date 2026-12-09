@@ -1,3 +1,4 @@
+{{-- Message affiché aux comptes en attente de validation par un administrateur. --}}
 <x-guest-layout>
     <div class="text-center">
         <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-600/20">

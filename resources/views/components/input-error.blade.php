@@ -1,3 +1,4 @@
+{{-- Liste des messages d'erreur de validation d'un champ. --}}
 @props(['messages'])
 
 @if ($messages)

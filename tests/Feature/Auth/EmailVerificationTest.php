@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
+/**
+ * Tests : Vérification de l'adresse e-mail par le lien signé.
+ *
+ * @author Hamza SRAIDI
+ */
 class EmailVerificationTest extends TestCase
 {
     use RefreshDatabase;

@@ -7,13 +7,30 @@ use App\Services\SpreadsheetFormatting;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Validation de l'enregistrement d'un tableau (enregistrement automatique du tableur).
+ *
+ * Elle protège la base contre des données mal formées ou trop volumineuses : nombre de lignes et de
+ * colonnes limité, cellules simples uniquement (texte, nombre, booléen ou vide), texte de 10 000
+ * caractères au plus par cellule, mise en forme vérifiée par SpreadsheetFormatting.
+ *
+ * @author Hamza SRAIDI
+ */
 class UpdateSpreadsheetRequest extends FormRequest
 {
+    /**
+     * Seul le propriétaire peut modifier son tableau (SpreadsheetPolicy::update).
+     */
     public function authorize(): bool
     {
         return $this->user()->can('update', $this->route('spreadsheet'));
     }
 
+    /**
+     * Chaque champ est facultatif (« sometimes ») : le tableur n'envoie que ce qui a changé.
+     *
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -24,7 +41,7 @@ class UpdateSpreadsheetRequest extends FormRequest
     }
 
     /**
-     * Merged cells and cell classes, checked in one pass like the grid.
+     * Cellules fusionnées et styles des cellules, contrôlés en un seul passage comme la grille.
      */
     private function formattingRule(): Closure
     {
@@ -37,9 +54,9 @@ class UpdateSpreadsheetRequest extends FormRequest
     }
 
     /**
-     * A grid is a list of rows; each row is a list of scalar-or-null cells.
-     * Checked in one pass instead of a `cells.*.*` wildcard rule, which gets
-     * very slow on large sheets.
+     * Une grille est une liste de lignes ; chaque ligne est une liste de cellules simples ou vides.
+     * Le contrôle se fait en un seul passage plutôt qu'avec une règle « cells.*.* », qui devient
+     * très lente sur les grands tableaux. On s'arrête à la première erreur.
      */
     private function gridRule(): Closure
     {

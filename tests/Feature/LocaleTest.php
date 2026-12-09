@@ -6,6 +6,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Langue de l'interface : français par défaut, arabe de droite à gauche, langue appliquée au tableur et aux messages, langues inconnues refusées.
+ *
+ * @author Hamza SRAIDI
+ */
 class LocaleTest extends TestCase
 {
     use RefreshDatabase;

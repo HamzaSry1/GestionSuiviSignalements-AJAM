@@ -1,3 +1,4 @@
+{{-- Lien de la barre de navigation, mis en évidence quand sa page est ouverte. --}}
 @props(['active'])
 
 @php

@@ -7,12 +7,16 @@ use App\Models\MonitoringEntry;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Fabrique d'événements de monitoring pour les tests.
+ *
+ * @author Hamza SRAIDI
+ *
  * @extends Factory<MonitoringEntry>
  */
 class MonitoringEntryFactory extends Factory
 {
     /**
-     * Define the model's default state: a page served.
+     * État par défaut : une page servie.
      *
      * @return array<string, mixed>
      */
@@ -28,7 +32,7 @@ class MonitoringEntryFactory extends Factory
         ];
     }
 
-    /** An error that was reported. */
+    /** Une erreur signalée par l'application. */
     public function exception(string $class = 'RuntimeException'): static
     {
         return $this->state(fn (): array => [
@@ -40,7 +44,7 @@ class MonitoringEntryFactory extends Factory
         ]);
     }
 
-    /** A failed sign-in attempt. */
+    /** Une tentative de connexion échouée. */
     public function failedLogin(string $email = 'someone@example.com'): static
     {
         return $this->state(fn (): array => [

@@ -14,10 +14,18 @@ use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * Inscription d'un nouveau compte (adapté de Laravel Breeze).
+ *
+ * Le compte créé doit être rattaché à une chambre ou une cour, et reste en attente tant qu'un
+ * administrateur ne l'a pas validé (voir EnsureUserIsApproved).
+ *
+ * @author Hamza SRAIDI
+ */
 class RegisteredUserController extends Controller
 {
     /**
-     * Display the registration view.
+     * Affiche le formulaire d'inscription, avec la liste des chambres et des cours.
      */
     public function create(): View
     {
@@ -25,7 +33,8 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle an incoming registration request.
+     * Valide le formulaire, crée le compte (mot de passe haché), puis connecte l'utilisateur.
+     * La route est limitée en nombre d'essais (throttle:auth-forms) contre les inscriptions en masse.
      *
      * @throws ValidationException
      */

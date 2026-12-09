@@ -1,22 +1,23 @@
+{{-- Formulaire d'inscription : nom, e-mail, cour régionale ou chambre, mot de passe. --}}
 <x-guest-layout>
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
-        <!-- Name -->
+        {{-- Nom --}}
         <div>
             <x-input-label for="name" :value="__('Name')" />
             <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
             <x-input-error :messages="$errors->get('name')" class="mt-2" />
         </div>
 
-        <!-- Email Address -->
+        {{-- Adresse e-mail --}}
         <div class="mt-4">
             <x-input-label for="email" :value="__('Email')" />
             <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <!-- Regional court or chamber -->
+        {{-- Cour régionale ou chambre --}}
         <div class="mt-4">
             <x-input-label for="organization_unit_id" :value="__('Regional court or chamber')" />
             <x-organization-unit-select id="organization_unit_id" name="organization_unit_id" class="block mt-1 w-full" required
@@ -24,7 +25,7 @@
             <x-input-error :messages="$errors->get('organization_unit_id')" class="mt-2" />
         </div>
 
-        <!-- Password -->
+        {{-- Mot de passe --}}
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />
 
@@ -36,7 +37,7 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <!-- Confirm Password -->
+        {{-- Confirmation du mot de passe --}}
         <div class="mt-4">
             <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
 

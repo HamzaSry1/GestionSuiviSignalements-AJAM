@@ -1,3 +1,4 @@
+{{-- Changement du mot de passe (le mot de passe actuel est demandé). --}}
 <section>
     <header>
         <h2 class="text-lg font-medium text-gray-900">

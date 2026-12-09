@@ -11,13 +11,19 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Turns the grid of a submitted spreadsheet into report records: every filled
- * row below the header row becomes one row of the reports table.
+ * Transforme la grille d'un tableau soumis en signalements : chaque ligne remplie sous la ligne
+ * d'en-tête devient une ligne de la table reports.
+ *
+ * Les colonnes utiles (aboutissement, référence, date, objet, organisme) sont reconnues par leur titre,
+ * en arabe ou en français ; toutes les cellules de la ligne sont aussi gardées telles quelles dans « values ».
+ * Appelée à chaque soumission, et par la commande app:extract-reports pour les anciennes soumissions.
+ *
+ * @author Hamza SRAIDI
  */
 class ReportExtractor
 {
     /**
-     * Report fields and the column headers they are read from (Arabic first, then French).
+     * Champs d'un signalement et les titres de colonne d'où ils sont lus (arabe d'abord, puis français).
      *
      * @var array<string, list<string>>
      */
@@ -30,9 +36,10 @@ class ReportExtractor
     ];
 
     /**
-     * Replace the reports of a submission with those found in its cells.
+     * Remplace les signalements d'une soumission par ceux trouvés dans ses cellules. Les aboutissements
+     * inconnus sont ajoutés à la table report_outcomes au passage.
      *
-     * @return int number of reports stored
+     * @return int nombre de signalements enregistrés
      */
     public function store(SpreadsheetSubmission $submission): int
     {
@@ -64,7 +71,7 @@ class ReportExtractor
                 ];
             }
 
-            // One insert per 200 rows instead of one per row (a 2,000-row grid: 10 queries instead of 2,000).
+            // Une insertion par paquet de 200 lignes au lieu d'une par ligne (grille de 2 000 lignes : 10 requêtes au lieu de 2 000).
             foreach (array_chunk($records, 200) as $chunk) {
                 Report::query()->insert($chunk);
             }
@@ -74,8 +81,8 @@ class ReportExtractor
     }
 
     /**
-     * Read the reports of a grid. The header row is the first row holding one of
-     * the known headers, or else the first filled row.
+     * Lit les signalements d'une grille, sans rien enregistrer. La ligne d'en-tête est la première ligne
+     * qui contient un des titres connus, sinon la première ligne remplie.
      *
      * @param  array<int, array<int, mixed>>  $cells
      * @return list<array{row_number: int, outcome: string|null, reference: string|null, received_on: string|null, subject: string|null, concerned_body: string|null, values: array<string, scalar|null>}>
@@ -126,6 +133,9 @@ class ReportExtractor
     }
 
     /**
+     * Index de la ligne d'en-tête : celle qui contient un titre connu, sinon la première ligne remplie,
+     * ou null si la grille est vide.
+     *
      * @param  array<int, array<int, mixed>>  $cells
      */
     private function findHeaderRow(array $cells): ?int
@@ -149,7 +159,8 @@ class ReportExtractor
     }
 
     /**
-     * Column headers keyed by column index; an empty header is named after its column letter.
+     * Titres des colonnes, indexés par numéro de colonne. Un titre vide prend la lettre de sa colonne (A, B...),
+     * et un titre en double est complété par sa lettre pour rester unique.
      *
      * @param  array<int, mixed>  $row
      * @return array<int, string>
@@ -169,6 +180,8 @@ class ReportExtractor
     }
 
     /**
+     * Vrai si au moins une cellule de la ligne contient du texte.
+     *
      * @param  array<int, mixed>  $row
      */
     private function isFilled(array $row): bool
@@ -182,6 +195,9 @@ class ReportExtractor
         return false;
     }
 
+    /**
+     * Le contenu d'une cellule en texte, espaces multiples réduits et bords nettoyés ; null s'il est vide.
+     */
     private function text(mixed $value): ?string
     {
         if ($value === null || is_array($value)) {
@@ -193,7 +209,8 @@ class ReportExtractor
     }
 
     /**
-     * A date typed as dd/mm/yyyy, dd-mm-yyyy or yyyy-mm-dd, or an Excel day number.
+     * Une date saisie en jj/mm/aaaa, jj-mm-aaaa ou aaaa-mm-jj, ou un numéro de jour Excel (date collée
+     * depuis Excel). Renvoie la date au format aaaa-mm-jj, ou null si elle n'est pas reconnue.
      */
     private function date(mixed $value): ?string
     {
@@ -219,6 +236,9 @@ class ReportExtractor
         return null;
     }
 
+    /**
+     * Lettre de colonne façon tableur : 0 => A, 25 => Z, 26 => AA...
+     */
     private function columnLetter(int $index): string
     {
         $letters = '';

@@ -6,6 +6,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Confirmation du mot de passe avant une action sensible.
+ *
+ * @author Hamza SRAIDI
+ */
 class PasswordConfirmationTest extends TestCase
 {
     use RefreshDatabase;

@@ -1,3 +1,4 @@
+{{-- Liste des tableaux soumis (dernière version de chacun), filtrable par unité ; les soumissions non encore ouvertes sont mises en évidence. --}}
 <x-app-layout :title="__('Submitted spreadsheets')">
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">

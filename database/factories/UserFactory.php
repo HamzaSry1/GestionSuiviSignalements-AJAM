@@ -8,17 +8,21 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * Fabrique de comptes utilisateurs pour les tests et le jeu de données de développement.
+ *
+ * @author Hamza SRAIDI
+ *
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * Le mot de passe (haché une seule fois) utilisé par la fabrique.
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * État par défaut du modèle.
      *
      * @return array<string, mixed>
      */
@@ -35,7 +39,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the user is an administrator.
+     * Le compte est administrateur.
      */
     public function admin(): static
     {
@@ -45,7 +49,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the account still waits for an administrator's approval.
+     * Le compte attend encore la validation d'un administrateur.
      */
     public function pending(): static
     {
@@ -55,7 +59,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * L'adresse e-mail du compte n'est pas vérifiée.
      */
     public function unverified(): static
     {

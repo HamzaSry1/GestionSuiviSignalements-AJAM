@@ -1,3 +1,4 @@
+{{-- Page « Vue d'ensemble » de l'administration : chiffres clés, tableaux soumis par année et par unité, utilisateurs les plus actifs et dernières soumissions. --}}
 <x-app-layout :title="__('Administration')">
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">

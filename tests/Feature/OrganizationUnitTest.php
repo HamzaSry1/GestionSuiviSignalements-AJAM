@@ -10,6 +10,11 @@ use Database\Seeders\OrganizationUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Unités (cours régionales et chambres) : liste initiale, noms traduits, rattachement des comptes et statistiques par unité.
+ *
+ * @author Hamza SRAIDI
+ */
 class OrganizationUnitTest extends TestCase
 {
     use RefreshDatabase;

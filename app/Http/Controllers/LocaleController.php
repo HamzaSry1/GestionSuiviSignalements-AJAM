@@ -6,10 +6,18 @@ use App\Http\Middleware\SetLocale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Changement de langue de l'interface (Français / العربية), depuis le sélecteur de l'en-tête.
+ *
+ * Le choix est gardé dans la session ; le middleware SetLocale l'applique ensuite à chaque page.
+ *
+ * @author Hamza SRAIDI
+ */
 class LocaleController extends Controller
 {
     /**
-     * Store the chosen language in the session and go back to the page.
+     * Enregistre la langue choisie dans la session et revient sur la page d'où vient l'utilisateur.
+     * Une langue inconnue (absente de config/app.php) donne une erreur 404.
      */
     public function __invoke(Request $request, string $locale): RedirectResponse
     {

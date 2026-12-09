@@ -1,6 +1,12 @@
-// window.appConfirm({ title, message, confirmLabel, tone }) opens the app's own
-// confirmation dialog (components/confirm-dialog.blade.php) instead of the
-// browser's confirm(), and resolves to true when the user confirms.
+/**
+ * Boîte de confirmation de l'application.
+ *
+ * window.appConfirm({ title, message, confirmLabel, tone }) ouvre la fenêtre de confirmation de l'application
+ * (components/confirm-dialog.blade.php) au lieu du confirm() du navigateur, et renvoie une promesse
+ * qui vaut true si l'utilisateur confirme. Utilisée avant les suppressions et autres actions irréversibles.
+ *
+ * @author Hamza SRAIDI
+ */
 const TONES = {
     danger: { button: ['bg-red-600', 'hover:bg-red-500', 'focus-visible:ring-red-500'], icon: ['bg-red-100', 'text-red-600'] },
     primary: { button: ['bg-green-700', 'hover:bg-green-600', 'focus-visible:ring-green-500'], icon: ['bg-green-100', 'text-green-700'] },

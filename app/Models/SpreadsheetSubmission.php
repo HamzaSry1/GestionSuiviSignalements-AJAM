@@ -11,7 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * Read-only copy of a spreadsheet as the user sent it to the administration.
+ * Copie figée (lecture seule) d'un tableau, tel que l'utilisateur l'a envoyé à l'administration.
+ *
+ * Chaque clic sur « Soumettre » crée une nouvelle version : l'historique est gardé, et seule la
+ * dernière version de chaque tableau compte dans les statistiques. L'unité de l'utilisateur au moment
+ * de l'envoi est recopiée, pour que les statistiques ne changent pas s'il change d'unité ensuite.
  *
  * @property int $id
  * @property int $spreadsheet_id
@@ -22,14 +26,22 @@ use Illuminate\Support\Carbon;
  * @property array<int, array<int, scalar|null>> $cells
  * @property array{merges: list<array<string, int>>, classes: list<array<string, int|string>>}|null $formatting
  * @property Carbon $submitted_at
+ *
+ * @author Hamza SRAIDI
  */
 class SpreadsheetSubmission extends Model
 {
     /** @use HasFactory<SpreadsheetSubmissionFactory> */
     use HasFactory;
 
+    /** Colonnes qu'on peut remplir en masse. */
     protected $fillable = ['year', 'title', 'cells', 'formatting', 'submitted_at'];
 
+    /**
+     * Conversions automatiques : grille et mise en forme en tableaux PHP, date d'envoi en Carbon.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -40,14 +52,18 @@ class SpreadsheetSubmission extends Model
         ];
     }
 
-    /** @return BelongsTo<Spreadsheet, $this> */
+    /**
+     * Le tableau dont cette version est une copie.
+     *
+     * @return BelongsTo<Spreadsheet, $this>
+     */
     public function spreadsheet(): BelongsTo
     {
         return $this->belongsTo(Spreadsheet::class);
     }
 
     /**
-     * The unit the user belonged to when submitting.
+     * L'unité à laquelle appartenait l'utilisateur au moment de l'envoi.
      *
      * @return BelongsTo<OrganizationUnit, $this>
      */
@@ -56,14 +72,18 @@ class SpreadsheetSubmission extends Model
         return $this->belongsTo(OrganizationUnit::class);
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * L'utilisateur qui a soumis cette version.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
     /**
-     * The reports (filled rows) extracted from this submission.
+     * Les signalements (lignes remplies) extraits de cette version, dans l'ordre des lignes.
      *
      * @return HasMany<Report, $this>
      */
@@ -73,7 +93,8 @@ class SpreadsheetSubmission extends Model
     }
 
     /**
-     * Ids of the latest submission of every spreadsheet: the version that counts in the statistics.
+     * Sous-requête des identifiants de la dernière version de chaque tableau : la version qui compte
+     * dans les statistiques. Utilisée par Report::scopeCurrent et SpreadsheetStatisticsService.
      *
      * @return Builder<SpreadsheetSubmission>
      */

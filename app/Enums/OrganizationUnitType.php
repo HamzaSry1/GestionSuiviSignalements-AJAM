@@ -3,7 +3,13 @@
 namespace App\Enums;
 
 /**
- * The two kinds of unit a user can belong to.
+ * Les deux types d'unité auxquels un utilisateur peut être rattaché : une cour régionale des comptes
+ * ou une chambre de la Cour des comptes.
+ *
+ * La valeur (regional_court / chamber) est celle enregistrée en base ; les libellés sont traduits
+ * dans la langue de l'interface.
+ *
+ * @author Hamza SRAIDI
  */
 enum OrganizationUnitType: string
 {
@@ -11,7 +17,7 @@ enum OrganizationUnitType: string
     case Chamber = 'chamber';
 
     /**
-     * Translated plural label, used to group units in lists and selects.
+     * Libellé au pluriel, traduit : sert à regrouper les unités dans les listes et les menus déroulants.
      */
     public function groupLabel(): string
     {
@@ -22,7 +28,7 @@ enum OrganizationUnitType: string
     }
 
     /**
-     * Translated singular label, used as a column heading.
+     * Libellé au singulier, traduit : sert de titre de colonne dans les tableaux.
      */
     public function singularLabel(): string
     {

@@ -9,10 +9,18 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * Demande d'un lien de réinitialisation du mot de passe (page /forgot-password, fournie par Breeze).
+ *
+ * Le lien « Mot de passe oublié ? » a été retiré de la page de connexion (remplacé par l'adresse de
+ * contact), mais la page reste accessible directement à son adresse.
+ *
+ * @author Hamza SRAIDI
+ */
 class PasswordResetLinkController extends Controller
 {
     /**
-     * Display the password reset link request view.
+     * Affiche le formulaire où l'on saisit son adresse e-mail.
      */
     public function create(): View
     {
@@ -20,7 +28,7 @@ class PasswordResetLinkController extends Controller
     }
 
     /**
-     * Handle an incoming password reset link request.
+     * Envoie le lien de réinitialisation à l'adresse saisie.
      *
      * @throws ValidationException
      */
@@ -30,7 +38,7 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        // Same answer whether or not the address has an account, so the form cannot reveal who is registered.
+        // Même réponse que l'adresse ait un compte ou non : le formulaire ne doit pas révéler qui est inscrit.
         Password::sendResetLink($request->only('email'));
 
         return back()->with('status', __('If an account exists for this address, a reset link has been sent to it.'));

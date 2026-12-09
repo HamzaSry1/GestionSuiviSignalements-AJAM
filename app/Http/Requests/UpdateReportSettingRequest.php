@@ -7,10 +7,16 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Validation de la page « Paramétrage » : palette, couleur des aboutissements, titre et description
+ * du rapport, blocs exportés en PDF, type et titre de chaque graphique.
+ *
+ * @author Hamza SRAIDI
+ */
 class UpdateReportSettingRequest extends FormRequest
 {
     /**
-     * The route is already guarded by can:access-admin.
+     * La route est déjà réservée aux administrateurs (can:access-admin).
      */
     public function authorize(): bool
     {
@@ -18,6 +24,9 @@ class UpdateReportSettingRequest extends FormRequest
     }
 
     /**
+     * Règles : palette connue, couleur au format #rrggbb, sections connues, et pour chaque graphique
+     * un type autorisé pour sa nature (part ou aboutissements). Les titres existent en français et en arabe.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -42,6 +51,9 @@ class UpdateReportSettingRequest extends FormRequest
     }
 
     /**
+     * Les réglages prêts à enregistrer : couleur en minuscules, chaque section présente avec vrai ou faux,
+     * types gardés seulement pour les sections qui ont un graphique, titres FR/AR pour chaque graphique.
+     *
      * @return array{palette: string, outcome_color: string, title: ?string, description: ?string, sections: array<string, bool>, chart_types: array<string, string>, chart_titles: array<string, array{fr: ?string, ar: ?string}>}
      */
     public function settings(): array

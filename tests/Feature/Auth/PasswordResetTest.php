@@ -8,6 +8,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
+/**
+ * Tests : Réinitialisation du mot de passe : demande du lien et choix du nouveau mot de passe.
+ *
+ * @author Hamza SRAIDI
+ */
 class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;

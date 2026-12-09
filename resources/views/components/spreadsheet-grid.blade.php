@@ -1,3 +1,4 @@
+{{-- Conteneur du tableur Handsontable : l'adresse de l'API, le mode lecture seule et les textes traduits sont passés au JavaScript (resources/js/spreadsheet.js) par des attributs data-*. --}}
 @props(['url', 'readonly' => false, 'submitUrl' => null])
 
 @php

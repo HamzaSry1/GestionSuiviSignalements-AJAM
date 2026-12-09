@@ -7,10 +7,16 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Validation du panneau « Contrôle » de la page Monitoring : marche/arrêt, sections, rafraîchissement,
+ * durée de conservation et seuils de lenteur.
+ *
+ * @author Hamza SRAIDI
+ */
 class UpdateMonitoringSettingRequest extends FormRequest
 {
     /**
-     * The route is already guarded by can:access-admin.
+     * La route est déjà réservée aux administrateurs (can:access-admin).
      */
     public function authorize(): bool
     {
@@ -18,6 +24,9 @@ class UpdateMonitoringSettingRequest extends FormRequest
     }
 
     /**
+     * Valeurs acceptées : sections connues, intervalle parmi les choix proposés, conservation de 1 à 365 jours,
+     * seuils de lenteur dans des bornes raisonnables.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -34,6 +43,9 @@ class UpdateMonitoringSettingRequest extends FormRequest
     }
 
     /**
+     * Les réglages prêts à enregistrer. Les cases cochées arrivent sous forme de liste ; on les transforme
+     * en tableau « section => activée ou non » qui contient toujours les cinq sections.
+     *
      * @return array{enabled: bool, sections: array<string, bool>, refresh_seconds: int, retention_days: int, slow_request_ms: int, slow_query_ms: int}
      */
     public function settings(): array

@@ -13,15 +13,20 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Monitoring page of the administrators: activity, performance, errors, security and server health,
- * and the controls of the module (routes guarded by can:access-admin).
+ * Page « Monitoring » des administrateurs : activité, performances, erreurs, sécurité et état du serveur,
+ * avec le panneau « Contrôle » qui règle le module. Routes réservées aux administrateurs.
+ *
+ * Les chiffres sont calculés par MonitoringDashboard à partir du journal monitoring_entries,
+ * alimenté par MonitoringRecorder.
  *
  * @author Hamza SRAIDI
  */
 class MonitoringController extends Controller
 {
     /**
-     * The whole page, or only its panels when the page refreshes itself.
+     * La page complète, ou seulement ses panneaux quand la page se rafraîchit toute seule
+     * (requête JavaScript portant l'en-tête X-Monitoring-Refresh). Le paramètre « period »
+     * choisit la période affichée : 1h, 24h, 7d ou 30d.
      */
     public function index(Request $request, MonitoringRecorder $recorder): View
     {
@@ -39,6 +44,10 @@ class MonitoringController extends Controller
             : view('admin.monitoring.index', $data);
     }
 
+    /**
+     * Enregistre les réglages du panneau « Contrôle » (une seule ligne en base, créée au premier
+     * enregistrement) et note l'administrateur qui les a modifiés.
+     */
     public function update(UpdateMonitoringSettingRequest $request): RedirectResponse
     {
         $settings = MonitoringSetting::query()->first() ?? new MonitoringSetting;
@@ -48,7 +57,8 @@ class MonitoringController extends Controller
     }
 
     /**
-     * Deletes the whole monitoring log (the application's own data is not touched).
+     * Vide tout le journal de monitoring (« Vider l'historique »). Les données de l'application
+     * (tableaux, soumissions, comptes) ne sont pas touchées.
      */
     public function destroy(Request $request): RedirectResponse
     {

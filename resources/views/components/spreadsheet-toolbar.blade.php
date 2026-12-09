@@ -1,4 +1,4 @@
-{{-- Excel-like formatting ribbon. Buttons only carry data-cmd attributes: resources/js/spreadsheet.js runs them. --}}
+{{-- Ruban de mise en forme façon Excel. Les boutons ne portent que des attributs data-cmd : c'est resources/js/spreadsheet.js qui exécute les commandes. --}}
 @php
     $colors = [
         'red' => '#dc2626', 'orange' => '#ea580c', 'yellow' => '#ca8a04', 'green' => '#15803d',
@@ -39,7 +39,7 @@
     <x-toolbar-button cmd="toggle" value="ht-underline" toggles="ht-underline" :label="__('Underline').' (Ctrl+U)'"><span class="text-sm underline underline-offset-2">U</span></x-toolbar-button>
     <x-toolbar-button cmd="toggle" value="ht-strike" toggles="ht-strike" :label="__('Strikethrough')"><span class="text-sm line-through">S</span></x-toolbar-button>
 
-    {{-- Text colour --}}
+    {{-- Couleur du texte --}}
     <x-dropdown align="left" width="w-auto" contentClasses="p-2 bg-white">
         <x-slot name="trigger">
             <button type="button" title="{{ __('Text color') }}" aria-label="{{ __('Text color') }}"
@@ -60,7 +60,7 @@
         </x-slot>
     </x-dropdown>
 
-    {{-- Fill colour --}}
+    {{-- Couleur de remplissage --}}
     <x-dropdown align="left" width="w-auto" contentClasses="p-2 bg-white">
         <x-slot name="trigger">
             <button type="button" title="{{ __('Fill color') }}" aria-label="{{ __('Fill color') }}"
@@ -131,7 +131,7 @@
 
     {!! $divider !!}
 
-    {{-- Rows and columns --}}
+    {{-- Lignes et colonnes --}}
     <x-dropdown align="left" width="w-60">
         <x-slot name="trigger">
             <button type="button" title="{{ __('Rows and columns') }}" aria-label="{{ __('Rows and columns') }}"

@@ -6,12 +6,16 @@ use App\Models\ReportSetting;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Fabrique de réglages du Paramétrage pour les tests.
+ *
+ * @author Hamza SRAIDI
+ *
  * @extends Factory<ReportSetting>
  */
 class ReportSettingFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * État par défaut du modèle.
      *
      * @return array<string, mixed>
      */

@@ -5,9 +5,14 @@ namespace App\Services;
 use App\Models\Spreadsheet;
 
 /**
- * The formatting stored next to a grid: merged cells and the CSS classes
- * the grid puts on cells (fonts, colours, alignment, number formats, tables,
- * borders), plus the frozen rows and columns.
+ * La mise en forme enregistrée à côté d'une grille : les cellules fusionnées, les classes CSS que le
+ * tableur pose sur les cellules (police, couleurs, alignement, formats de nombre, tableaux, bordures),
+ * et les lignes et colonnes figées.
+ *
+ * Cette classe la valide (seules les classes connues sont acceptées, contre l'injection de CSS ou de HTML),
+ * la normalise avant enregistrement et calcule la zone qu'elle couvre.
+ *
+ * @author Hamza SRAIDI
  *
  * @phpstan-type Merge array{row: int, col: int, rowspan: int, colspan: int}
  * @phpstan-type CellClass array{row: int, col: int, className: string}
@@ -16,7 +21,7 @@ use App\Models\Spreadsheet;
  */
 class SpreadsheetFormatting
 {
-    /** Class names the grid may store, besides the colour ones; anything else is rejected. */
+    /** Classes que le tableur peut enregistrer, en plus des couleurs ; toute autre classe est refusée. */
     public const CLASS_NAMES = [
         'htLeft', 'htCenter', 'htRight', 'htJustify', 'htTop', 'htMiddle', 'htBottom',
         'ht-table', 'ht-table-head', 'ht-table-band', 'ht-border', 'ht-edge-top', 'ht-edge-start',
@@ -25,19 +30,20 @@ class SpreadsheetFormatting
         'ht-num-number', 'ht-num-integer', 'ht-num-percent', 'ht-num-currency',
     ];
 
-    /** Palette for text (ht-color-*) and fill (ht-fill-*) colours. */
+    /** Couleurs proposées pour le texte (ht-color-*) et le fond (ht-fill-*). */
     public const COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray'];
 
-    /** Most rows and columns that can be frozen. */
+    /** Nombre maximal de lignes figées. */
     public const MAX_FROZEN_ROWS = 100;
 
+    /** Nombre maximal de colonnes figées. */
     public const MAX_FROZEN_COLS = 50;
 
-    /** Most merges or formatted cells one sheet may hold. */
+    /** Nombre maximal de fusions ou de cellules mises en forme dans un tableau. */
     public const MAX_ENTRIES = 20000;
 
     /**
-     * Returns the first problem found in the formatting, or null if it is valid.
+     * Renvoie le premier problème trouvé dans la mise en forme, ou null si elle est valable.
      */
     public function firstError(mixed $formatting): ?string
     {
@@ -67,7 +73,7 @@ class SpreadsheetFormatting
     }
 
     /**
-     * Every class name the grid may store.
+     * Toutes les classes que le tableur a le droit d'enregistrer (classes fixes et classes de couleur).
      *
      * @return list<string>
      */
@@ -83,8 +89,9 @@ class SpreadsheetFormatting
     }
 
     /**
-     * Keeps only the known keys, re-indexes the lists and drops cells left
-     * without a class, so equal formatting always compares equal.
+     * Ne garde que les clés connues, renumérote les listes et retire les cellules restées sans classe,
+     * pour que deux mises en forme identiques soient toujours égales (et qu'un enregistrement automatique
+     * sans changement ne compte pas comme une modification). Renvoie null s'il n'y a aucune mise en forme.
      *
      * @param  array<string, mixed>|null  $formatting
      * @return Formatting|null
@@ -126,7 +133,8 @@ class SpreadsheetFormatting
     }
 
     /**
-     * How many rows and columns the formatting reaches.
+     * Jusqu'à quelle ligne et quelle colonne va la mise en forme (cette zone est gardée lors de la
+     * soumission, même si ses cellules sont vides).
      *
      * @param  array<string, mixed>|null  $formatting
      * @return array{rows: int, cols: int}
@@ -148,6 +156,10 @@ class SpreadsheetFormatting
         return ['rows' => $rows, 'cols' => $cols];
     }
 
+    /**
+     * Vérifie une fusion (position et taille dans les limites de la grille) ou une cellule mise en forme
+     * (position valable, classes toutes autorisées, 255 caractères au plus).
+     */
     private function isValidEntry(string $key, mixed $entry): bool
     {
         if (! is_array($entry) || ! $this->isIndex($entry['row'] ?? null, Spreadsheet::MAX_ROWS)
@@ -168,6 +180,9 @@ class SpreadsheetFormatting
         return array_diff(array_filter(explode(' ', $className)), $this->allowedClassNames()) === [];
     }
 
+    /**
+     * Vrai si la valeur est un entier entre 0 et la limite (exclue).
+     */
     private function isIndex(mixed $value, int $limit): bool
     {
         return is_int($value) && $value >= 0 && $value < $limit;

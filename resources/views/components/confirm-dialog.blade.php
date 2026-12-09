@@ -1,4 +1,4 @@
-{{-- In-app confirmation dialog, opened from JavaScript with window.appConfirm() (resources/js/confirm-dialog.js). --}}
+{{-- Fenêtre de confirmation de l'application, ouverte depuis JavaScript par window.appConfirm() (resources/js/confirm-dialog.js). --}}
 <dialog id="app-confirm" aria-labelledby="app-confirm-title"
         class="w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-0 text-start shadow-xl backdrop:bg-gray-900/40 backdrop:backdrop-blur-[1px]">
     <form method="dialog" class="p-6">

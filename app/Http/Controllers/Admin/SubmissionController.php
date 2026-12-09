@@ -12,12 +12,17 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Admin pages for spreadsheets users have submitted (routes guarded by can:access-admin).
+ * Pages « Soumissions » de l'administration : les tableaux envoyés par les chambres et les cours.
+ * Routes réservées aux administrateurs.
+ *
+ * @author Hamza SRAIDI
  */
 class SubmissionController extends Controller
 {
     /**
-     * The latest submission of every spreadsheet, newest first.
+     * Dernière version soumise de chaque tableau, la plus récente en premier, filtrable par unité.
+     * Pour chaque ligne, on compte aussi le nombre de versions envoyées, et on repère celles qui
+     * n'ont pas encore été ouvertes (notification non lue) pour les mettre en évidence.
      */
     public function index(Request $request, SpreadsheetStatisticsService $statistics): View
     {
@@ -53,7 +58,8 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Read-only grid of one submission; opening it marks its notification as read.
+     * Grille en lecture seule d'une soumission ; l'ouvrir marque sa notification comme lue
+     * (la pastille rouge de l'en-tête diminue d'autant).
      */
     public function show(Request $request, SpreadsheetSubmission $submission): View
     {

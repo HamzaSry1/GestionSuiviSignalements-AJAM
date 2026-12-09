@@ -1,3 +1,4 @@
+{{-- Page du tableur : barre d'outils de mise en forme, grille, état de l'enregistrement automatique et bouton « Soumettre ». --}}
 <x-app-layout :title="$spreadsheet->year.' — '.$spreadsheet->title">
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">

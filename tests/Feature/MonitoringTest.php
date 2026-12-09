@@ -13,6 +13,8 @@ use Tests\TestCase;
 
 /**
  * Module de monitoring : accès réservé aux administrateurs, enregistrement des événements et contrôle du module.
+ *
+ * @author Hamza SRAIDI
  */
 class MonitoringTest extends TestCase
 {
@@ -87,7 +89,7 @@ class MonitoringTest extends TestCase
         $this->assertSame(['activity' => true, 'performance' => false, 'errors' => false, 'security' => false, 'server' => true], $settings->sections);
         $this->assertSame(60, $settings->refresh_seconds);
 
-        // A hidden section is neither shown nor recorded: performance is off, so pages are no longer measured.
+        // Une section masquée n'est ni affichée ni enregistrée : « performances » est coupée, les pages ne sont plus mesurées.
         MonitoringEntry::query()->delete();
         $this->actingAs($admin)->get('/admin/monitoring')->assertOk()->assertSeeText('Connectés maintenant')->assertDontSeeText('Pages les plus lentes');
         $this->assertFalse(MonitoringEntry::query()->ofType(MonitoringEntryType::Request)->exists());
@@ -123,7 +125,7 @@ class MonitoringTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())->delete('/admin/monitoring/entries')->assertRedirect('/admin/monitoring');
 
-        // Only the clearing request itself remains, recorded once the response was sent.
+        // Il ne reste que la requête de suppression elle-même, enregistrée après l'envoi de la réponse.
         $this->assertSame(['DELETE /admin/monitoring/entries'], MonitoringEntry::query()->pluck('label')->all());
     }
 

@@ -4,10 +4,15 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Table des unités : cours régionales des comptes et chambres.
+ *
+ * @author Hamza SRAIDI
+ */
 return new class extends Migration
 {
     /**
-     * Regional courts of accounts and chambers, which users belong to.
+     * Cours régionales des comptes et chambres, auxquelles les utilisateurs sont rattachés.
      */
     public function up(): void
     {

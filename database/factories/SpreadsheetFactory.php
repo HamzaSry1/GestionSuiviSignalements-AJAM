@@ -7,6 +7,10 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Fabrique de tableaux annuels pour les tests.
+ *
+ * @author Hamza SRAIDI
+ *
  * @extends Factory<Spreadsheet>
  */
 class SpreadsheetFactory extends Factory

@@ -4,11 +4,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Ajoute la mise en forme (fusions, styles, volets figés) aux tableaux et aux soumissions.
+ *
+ * @author Hamza SRAIDI
+ */
 return new class extends Migration
 {
     /**
-     * Cell formatting (merged cells, alignment, tables, borders, bold), kept
-     * apart from the values so the statistics keep reading plain cells.
+     * Mise en forme des cellules (fusions, alignement, tableaux, bordures, gras), gardée à part des
+     * valeurs pour que les statistiques continuent de lire des cellules simples.
      */
     public function up(): void
     {

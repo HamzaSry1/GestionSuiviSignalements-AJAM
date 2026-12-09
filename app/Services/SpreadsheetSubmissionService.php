@@ -8,9 +8,13 @@ use App\Models\SpreadsheetSubmission;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Sends a user's spreadsheet to the administration as a frozen snapshot.
- * The live sheet stays editable; admins only ever read submissions. Its filled
- * rows are stored as reports in the same transaction.
+ * Envoi d'un tableau à l'administration sous forme de copie figée.
+ *
+ * Le tableau de l'utilisateur reste modifiable ; les administrateurs ne lisent que les copies.
+ * Dans la même transaction, les lignes remplies sont extraites comme signalements (ReportExtractor) :
+ * soit tout est enregistré, soit rien. Ensuite, l'événement SpreadsheetSubmitted prévient les administrateurs.
+ *
+ * @author Hamza SRAIDI
  */
 class SpreadsheetSubmissionService
 {
@@ -19,6 +23,10 @@ class SpreadsheetSubmissionService
         private readonly ReportExtractor $reports,
     ) {}
 
+    /**
+     * Crée la copie du tableau (avec l'unité de l'utilisateur à cet instant), extrait ses signalements
+     * et déclenche la notification des administrateurs.
+     */
     public function submit(Spreadsheet $spreadsheet): SpreadsheetSubmission
     {
         $submission = DB::transaction(function () use ($spreadsheet): SpreadsheetSubmission {
@@ -43,6 +51,11 @@ class SpreadsheetSubmissionService
         return $submission;
     }
 
+    /**
+     * Vrai si au moins une cellule de la grille est remplie (un tableau vide ne peut pas être soumis).
+     *
+     * @param  array<int, array<int, scalar|null>>  $cells
+     */
     public static function hasContent(array $cells): bool
     {
         foreach ($cells as $row) {
@@ -57,11 +70,11 @@ class SpreadsheetSubmissionService
     }
 
     /**
-     * Drop trailing empty rows and columns (the grid always keeps spare ones),
-     * so the snapshot holds only the part the user filled in or formatted.
+     * Retire les lignes et colonnes vides en fin de grille (le tableur en garde toujours en réserve),
+     * pour que la copie ne contienne que la partie remplie ou mise en forme par l'utilisateur.
      *
      * @param  array<int, array<int, scalar|null>>  $cells
-     * @param  array{rows: int, cols: int}  $keep  area to keep even when empty
+     * @param  array{rows: int, cols: int}  $keep  zone à garder même vide (couverte par la mise en forme)
      * @return array<int, array<int, scalar|null>>
      */
     private function trimEmptyEdges(array $cells, array $keep): array

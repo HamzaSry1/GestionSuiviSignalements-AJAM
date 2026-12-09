@@ -1,3 +1,4 @@
+{{-- Page d'accueil des administrateurs : une carte d'accès rapide par module de l'administration, avec un chiffre clé sur chacune. --}}
 <x-app-layout :title="__('Dashboard')">
     <x-slot name="header">
         <h2 class="font-semibold text-2xl text-gray-800 leading-tight">{{ __('Hello, :name', ['name' => $user->name]) }}</h2>

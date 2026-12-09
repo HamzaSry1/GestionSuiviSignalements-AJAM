@@ -1,15 +1,21 @@
-// Charts of the report statistics page, drawn in SVG/HTML without a library.
-// Each [data-chart] element holds its data as JSON and its chart type in
-// data-type; the colours come from data-palette on the [data-chart-palette]
-// element. Both are set in the report settings (Paramétrage).
+/**
+ * Graphiques de la page Statistiques et de son export PDF, dessinés en SVG/HTML sans bibliothèque.
+ *
+ * Chaque élément [data-chart] contient ses données en JSON et son type de graphique dans data-type ;
+ * les couleurs viennent de data-chart-palette. Les deux sont réglés dans la page Paramétrage.
+ * Types « part » (une valeur par élément) : secteurs, anneau, barres verticales ou horizontales.
+ * Types « groupés » (unités × aboutissements) : totaux, barres groupées, empilées, horizontales, courbes.
+ *
+ * @author Hamza SRAIDI
+ */
 
 const decimal = document.documentElement.lang === 'fr' ? ',' : '.';
-// Wrapped in left-to-right isolates so "12,5 %" keeps its order in Arabic pages.
+// Pourcentage entouré de marques « gauche à droite » pour que « 12,5 % » garde son ordre dans les pages en arabe.
 const percent = (value, total) => `⁦${(total ? (value / total) * 100 : 0).toFixed(1).replace('.', decimal)} %⁩`;
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 
-/** A "nice" axis maximum and step for values up to max. */
+/** Un maximum d'axe et un pas « ronds » (1, 2, 5, 10...) pour des valeurs allant jusqu'à max. */
 function axis(max) {
     max = Math.max(1, max);
     const magnitude = 10 ** Math.floor(Math.log10(max));
@@ -24,7 +30,7 @@ function legend(entries) {
         .join('')}</ul>`;
 }
 
-// ------------------------------------------------------------------ share charts (one value per item)
+// ------------------------------------------------------------------ graphiques de part (une valeur par élément)
 
 function pie(items, total, donut) {
     const size = 260, r = size / 2, inner = donut ? r * 0.58 : 0;
@@ -95,7 +101,7 @@ function renderShare(data, type, colors, t) {
     return title + chart;
 }
 
-// ------------------------------------------------------------------ grouped charts (groups × series)
+// ------------------------------------------------------------------ graphiques groupés (groupes × séries)
 
 function bars(groups, series, stacked) {
     const totals = groups.map((g) => series.reduce((sum, s) => sum + (g.values[s.key] ?? 0), 0));
@@ -169,9 +175,9 @@ function lines(groups, series) {
 }
 
 /**
- * One column per outcome with its total over all units, highest first, in a
- * single colour, with the categories and the values in a data table below
- * the bars (like an Excel "column chart with data table").
+ * Une colonne par aboutissement avec son total sur toutes les unités, la plus haute d'abord, d'une seule
+ * couleur, avec sous les barres un tableau des catégories et des valeurs (comme le « histogramme avec
+ * table de données » d'Excel).
  */
 function totals(groups, series, color, data, t) {
     const items = series
@@ -188,7 +194,7 @@ function totals(groups, series, color, data, t) {
     for (let tick = 0; tick <= top; tick += step) {
         svg += `<line x1="${left}" x2="${width - 8}" y1="${y(tick)}" y2="${y(tick)}" stroke="${tick ? '#e5e7eb' : '#9ca3af'}"/><text x="${left - 10}" y="${y(tick)}" text-anchor="end" dominant-baseline="central" font-size="11" fill="#4b5563">${tick}</text>`;
     }
-    // Data table: a frame, one column per outcome, and the "Total" row.
+    // Table de données : un cadre, une colonne par aboutissement, et la ligne « Total ».
     svg += `<rect x="${left}" y="${bottom}" width="${width - 8 - left}" height="${labelH + rowH}" fill="none" stroke="#d1d5db"/>
         <line x1="8" x2="${width - 8}" y1="${bottom + labelH}" y2="${bottom + labelH}" stroke="#d1d5db"/>
         <rect x="8" y="${bottom + labelH}" width="${left - 8}" height="${rowH}" fill="none" stroke="#d1d5db"/>
@@ -215,8 +221,11 @@ function renderGrouped(data, type, colors, t) {
     return `<div class="space-y-4">${chart}${legend(series)}</div>`;
 }
 
-// ------------------------------------------------------------------ page wiring
+// ------------------------------------------------------------------ branchement sur la page
 
+/**
+ * Dessine tous les graphiques [data-chart] présents dans root (la page, ou une partie rechargée).
+ */
 export function initCharts(root = document) {
     const t = JSON.parse(root.querySelector('[data-chart-messages]')?.textContent ?? '{}');
     const colors = JSON.parse(root.querySelector('[data-chart-palette]')?.dataset.chartPalette ?? '["#1f5135"]');

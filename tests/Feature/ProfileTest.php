@@ -6,6 +6,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Page Profil : affichage, modification des informations et suppression du compte.
+ *
+ * @author Hamza SRAIDI
+ */
 class ProfileTest extends TestCase
 {
     use RefreshDatabase;

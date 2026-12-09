@@ -9,10 +9,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * Confirmation du mot de passe avant une action sensible (fournie par Laravel Breeze).
+ *
+ * @author Hamza SRAIDI
+ */
 class ConfirmablePasswordController extends Controller
 {
     /**
-     * Show the confirm password view.
+     * Affiche le formulaire de confirmation.
      */
     public function show(): View
     {
@@ -20,7 +25,8 @@ class ConfirmablePasswordController extends Controller
     }
 
     /**
-     * Confirm the user's password.
+     * Vérifie le mot de passe saisi ; en cas de succès, note l'heure de confirmation dans la session
+     * et renvoie vers la page demandée au départ.
      */
     public function store(Request $request): RedirectResponse
     {

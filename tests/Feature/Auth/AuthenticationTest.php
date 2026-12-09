@@ -6,6 +6,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Connexion et déconnexion (page de connexion avec l'adresse de contact, identifiants valides ou non).
+ *
+ * @author Hamza SRAIDI
+ */
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;

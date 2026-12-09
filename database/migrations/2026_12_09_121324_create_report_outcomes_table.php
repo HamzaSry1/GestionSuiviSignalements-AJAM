@@ -4,11 +4,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Table de référence des aboutissements proposés pour les signalements.
+ *
+ * @author Hamza SRAIDI
+ */
 return new class extends Migration
 {
     /**
-     * Lookup table of the outcomes proposed for a report
-     * (column « المآل المقترح تخصيصه للشكاية »): each distinct value is stored once.
+     * Table de référence des aboutissements proposés pour un signalement
+     * (colonne « المآل المقترح تخصيصه للشكاية ») : chaque valeur distincte n'est enregistrée qu'une fois.
      */
     public function up(): void
     {

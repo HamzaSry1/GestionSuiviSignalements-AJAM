@@ -7,13 +7,18 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Jeu de données de développement (php artisan db:seed).
+ *
+ * @author Hamza SRAIDI
+ */
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
     /**
-     * Seed the units, a regular user (in the first regional court) and an administrator.
-     * Both use the factory's default password ("password"): change them outside local development.
+     * Crée les unités, un utilisateur ordinaire (dans la première cour régionale) et un administrateur.
+     * Les deux ont le mot de passe par défaut de la fabrique (« password ») : à changer hors du développement local.
      */
     public function run(): void
     {

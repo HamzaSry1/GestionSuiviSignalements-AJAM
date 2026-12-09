@@ -11,26 +11,37 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Support\Carbon;
 
 /**
- * One report (signalement): a filled row of a submitted spreadsheet. Its user,
- * unit and year are those of the submission it belongs to.
+ * Un signalement : une ligne remplie d'un tableau soumis.
+ *
+ * Les signalements sont extraits des cellules à chaque soumission (ReportExtractor) et rangés dans
+ * leur propre table, ce qui rend les statistiques rapides. Leur utilisateur, leur unité et leur année
+ * sont ceux de la soumission dont ils viennent.
  *
  * @property int $id
  * @property int $spreadsheet_submission_id
- * @property int $row_number
- * @property int|null $report_outcome_id
- * @property string|null $reference
- * @property Carbon|null $received_on
- * @property string|null $subject
- * @property string|null $concerned_body
- * @property array<string, scalar|null> $values
+ * @property int $row_number Numéro de la ligne dans la grille.
+ * @property int|null $report_outcome_id Aboutissement proposé.
+ * @property string|null $reference Numéro ou référence du signalement.
+ * @property Carbon|null $received_on Date de réception.
+ * @property string|null $subject Objet du signalement.
+ * @property string|null $concerned_body Organisme concerné.
+ * @property array<string, scalar|null> $values Toutes les cellules de la ligne, par colonne.
+ *
+ * @author Hamza SRAIDI
  */
 class Report extends Model
 {
     /** @use HasFactory<ReportFactory> */
     use HasFactory;
 
+    /** Colonnes qu'on peut remplir en masse. */
     protected $fillable = ['row_number', 'report_outcome_id', 'reference', 'received_on', 'subject', 'concerned_body', 'values'];
 
+    /**
+     * Conversions automatiques : date de réception en Carbon, cellules de la ligne en tableau PHP.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -40,20 +51,28 @@ class Report extends Model
         ];
     }
 
-    /** @return BelongsTo<SpreadsheetSubmission, $this> */
+    /**
+     * La soumission dont vient ce signalement.
+     *
+     * @return BelongsTo<SpreadsheetSubmission, $this>
+     */
     public function submission(): BelongsTo
     {
         return $this->belongsTo(SpreadsheetSubmission::class, 'spreadsheet_submission_id');
     }
 
-    /** @return BelongsTo<ReportOutcome, $this> */
+    /**
+     * L'aboutissement proposé pour ce signalement.
+     *
+     * @return BelongsTo<ReportOutcome, $this>
+     */
     public function outcome(): BelongsTo
     {
         return $this->belongsTo(ReportOutcome::class, 'report_outcome_id');
     }
 
     /**
-     * The user who submitted the report.
+     * L'utilisateur qui a soumis le signalement (en passant par la soumission).
      *
      * @return HasOneThrough<User, SpreadsheetSubmission, $this>
      */
@@ -63,8 +82,8 @@ class Report extends Model
     }
 
     /**
-     * Only the reports of the latest submission of each spreadsheet: older
-     * submissions are kept as history but no longer count.
+     * Ne garde que les signalements de la dernière soumission de chaque tableau : les versions
+     * précédentes restent dans l'historique mais ne comptent plus dans les statistiques.
      *
      * @param  Builder<Report>  $query
      */

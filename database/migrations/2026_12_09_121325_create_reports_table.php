@@ -4,12 +4,17 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Table des signalements extraits des tableaux soumis, base des statistiques.
+ *
+ * @author Hamza SRAIDI
+ */
 return new class extends Migration
 {
     /**
-     * One row per report (signalement) of a submitted spreadsheet. The user, the
-     * unit and the year come from the submission it belongs to, so they are stored
-     * once; the known columns get their own fields and the whole row is kept in values.
+     * Une ligne par signalement d'un tableau soumis. L'utilisateur, l'unité et l'année viennent de la
+     * soumission, ils ne sont donc stockés qu'une fois ; les colonnes connues ont leur propre champ et
+     * la ligne complète est gardée dans « values ».
      */
     public function up(): void
     {

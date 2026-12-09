@@ -6,6 +6,11 @@ use App\Models\OrganizationUnit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Inscription d'un nouveau compte rattaché à une chambre ou une cour.
+ *
+ * @author Hamza SRAIDI
+ */
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;

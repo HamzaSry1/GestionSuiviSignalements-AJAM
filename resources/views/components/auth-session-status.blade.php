@@ -1,3 +1,4 @@
+{{-- Message de confirmation affiché sur les pages d'authentification (par exemple après l'envoi d'un lien). --}}
 @props(['status'])
 
 @if ($status)

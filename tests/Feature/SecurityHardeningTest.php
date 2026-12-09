@@ -7,6 +7,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Tests : Protections de sécurité : validation des comptes, réinitialisation discrète, limite d'essais par adresse IP, en-têtes HTTP et mots de passe robustes.
+ *
+ * @author Hamza SRAIDI
+ */
 class SecurityHardeningTest extends TestCase
 {
     use RefreshDatabase;

@@ -6,12 +6,16 @@ use App\Models\MonitoringSetting;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Fabrique de réglages du monitoring pour les tests.
+ *
+ * @author Hamza SRAIDI
+ *
  * @extends Factory<MonitoringSetting>
  */
 class MonitoringSettingFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * État par défaut du modèle.
      *
      * @return array<string, mixed>
      */
@@ -20,7 +24,7 @@ class MonitoringSettingFactory extends Factory
         return MonitoringSetting::defaults();
     }
 
-    /** Monitoring switched off. */
+    /** Monitoring coupé. */
     public function disabled(): static
     {
         return $this->state(fn (): array => ['enabled' => false]);
