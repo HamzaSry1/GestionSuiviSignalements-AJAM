@@ -66,7 +66,7 @@
                             <a href="{{ route('spreadsheets.show', $spreadsheet->year) }}" class="text-gray-700 hover:text-gray-900">{{ __('Open') }}</a>
                             <button type="button" x-show="! editing" x-on:click="editing = true" class="text-gray-700 hover:text-gray-900">{{ __('Rename') }}</button>
                             <form method="POST" action="{{ route('spreadsheets.destroy', $spreadsheet) }}"
-                                  x-on:submit="if (! confirm(@js(__('Delete the :year spreadsheet? This cannot be undone.', ['year' => $spreadsheet->year])))) $event.preventDefault()">
+                                  x-data x-on:submit.prevent="appConfirm({ title: @js(__('Delete the :year spreadsheet?', ['year' => $spreadsheet->year])), message: @js(__('The spreadsheet and its content will be deleted. This cannot be undone.')), confirmLabel: @js(__('Delete')) }).then((confirmed) => confirmed && $el.submit())">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-red-600 hover:text-red-800">{{ __('Delete') }}</button>
