@@ -5,8 +5,11 @@ import 'handsontable/styles/handsontable.min.css';
 import 'handsontable/styles/ht-theme-main.min.css';
 import '../css/spreadsheet.css';
 import {
+    activeClassNames,
+    activeGroupClass,
+    commands,
     contextMenuItems,
-    formatAsTable,
+    createRenderer,
     formattingOptions,
     selectedRanges,
     serializeFormatting,
@@ -53,11 +56,14 @@ async function init(el) {
         layoutDirection: el.dataset.direction,
         rowHeaders: true,
         colHeaders: true,
-        height: 'calc(100vh - 220px)',
+        height: readOnly ? 'calc(100vh - 220px)' : 'calc(100vh - 270px)',
         width: '100%',
         stretchH: 'none',
         cell: formatting.cell,
         mergeCells: formatting.mergeCells,
+        fixedRowsTop: formatting.fixedRowsTop,
+        fixedColumnsStart: formatting.fixedColumnsStart,
+        renderer: createRenderer(document.documentElement.lang === 'ar' ? 'ar-MA' : 'fr-MA'),
         dropdownMenu: true,
         filters: true,
         manualColumnResize: true,
@@ -119,36 +125,48 @@ async function init(el) {
     hot.addHook('afterMergeCells', (range, parent, auto) => !auto && markDirty('merge'));
     hot.addHook('afterUnmergeCells', (range, auto) => !auto && markDirty('unmerge'));
 
-    const actions = {
-        'add-row': () => hot.alter('insert_row_below'),
-        'add-column': () => hot.alter('insert_col_end'),
-        'format-table': () => {
-            const ranges = selectedRanges(hot);
-            if (!ranges.length) {
-                setStatus(t.selectCells, 'error');
-                return;
-            }
-            formatAsTable(hot, ranges);
-        },
-        'remove-rows': () => {
-            const ranges = hot.getSelectedRange();
-            if (!ranges?.length) {
-                setStatus(t.selectRows, 'error');
-                return;
-            }
-            // Delete bottom-up so earlier indexes stay valid.
-            const rows = new Set();
-            for (const range of ranges) {
-                const from = Math.max(0, Math.min(range.from.row, range.to.row));
-                const to = Math.max(range.from.row, range.to.row);
-                for (let r = from; r <= to; r++) rows.add(r);
-            }
-            const groups = [...rows].sort((a, b) => b - a).map((row) => [row, 1]);
-            hot.alter('remove_row', groups);
-        },
+    // Toolbar: every control carries data-cmd (and data-value) for a command.
+    const toolbar = document.getElementById('spreadsheet-toolbar');
+    const runCommand = (name, value) => {
+        const command = commands[name];
+        if (!command) return;
+        const ranges = selectedRanges(hot);
+        if (command.needsSelection && !ranges.length) {
+            setStatus(t.selectCells, 'error');
+            return;
+        }
+        command.run(hot, ranges, value);
+        markDirty(name);
+        refreshToolbar();
     };
-    document.querySelectorAll('[data-action]').forEach((button) => {
-        button.addEventListener('click', () => actions[button.dataset.action]?.());
+    const refreshToolbar = () => {
+        if (!toolbar) return;
+        const names = activeClassNames(hot);
+        toolbar.querySelectorAll('[data-toggles]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(names.includes(button.dataset.toggles)));
+        });
+        toolbar.querySelectorAll('select[data-cmd]').forEach((select) => {
+            select.value = activeGroupClass(names, select.dataset.cmd);
+        });
+    };
+    document.querySelectorAll('[data-cmd]').forEach((control) => {
+        if (control.tagName === 'SELECT') {
+            control.addEventListener('change', () => runCommand(control.dataset.cmd, control.value));
+        } else {
+            control.addEventListener('click', () => runCommand(control.dataset.cmd, control.dataset.value ?? ''));
+        }
+    });
+    hot.addHook('afterSelectionEnd', refreshToolbar);
+
+    // Excel shortcuts for the most used styles.
+    const shortcuts = { b: 'ht-bold', i: 'ht-italic', u: 'ht-underline' };
+    hot.addHook('beforeKeyDown', (event) => {
+        const name = shortcuts[event.key?.toLowerCase()];
+        if (name && (event.ctrlKey || event.metaKey) && !event.altKey && !hot.getActiveEditor()?.isOpened()) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            runCommand('toggle', name);
+        }
     });
 
     document.addEventListener('keydown', (event) => {

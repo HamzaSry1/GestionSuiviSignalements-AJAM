@@ -11,7 +11,6 @@
         'invalid' => __('Invalid data'),
         'expired' => __('Session expired, please reload the page'),
         'failed' => __('Save failed'),
-        'selectRows' => __('Select the rows to delete first.'),
         'confirmSubmit' => __('Send this spreadsheet to the administration? You can keep editing it and submit again later.'),
         'submitting' => __('Submitting…'),
         'submitted' => __('Submitted to the administration'),

@@ -105,13 +105,19 @@ class SpreadsheetApiTest extends TestCase
             'classes' => [
                 ['row' => 0, 'col' => 0, 'className' => 'ht-table ht-table-head htCenter'],
                 ['row' => 1, 'col' => 0, 'className' => ''],
+                ['row' => 2, 'col' => 1, 'className' => 'ht-fill-yellow ht-color-red ht-num-currency ht-italic'],
             ],
+            'frozen' => ['rows' => 1, 'cols' => 0],
         ];
 
         $this->actingAs($sheet->user)->putJson("/api/v1/spreadsheets/{$sheet->id}", ['formatting' => $formatting])
             ->assertOk()
             ->assertJsonPath('data.formatting.merges', $formatting['merges'])
-            ->assertJsonPath('data.formatting.classes', [['row' => 0, 'col' => 0, 'className' => 'ht-table ht-table-head htCenter']]);
+            ->assertJsonPath('data.formatting.classes', [
+                ['row' => 0, 'col' => 0, 'className' => 'ht-table ht-table-head htCenter'],
+                ['row' => 2, 'col' => 1, 'className' => 'ht-fill-yellow ht-color-red ht-num-currency ht-italic'],
+            ])
+            ->assertJsonPath('data.formatting.frozen', ['rows' => 1, 'cols' => 0]);
 
         $this->assertNotNull($sheet->fresh()->edited_at);
     }
@@ -126,6 +132,8 @@ class SpreadsheetApiTest extends TestCase
             ['classes' => [['row' => 0, 'col' => 0, 'className' => 'evil" onclick']]],
             ['classes' => [['row' => -1, 'col' => 0, 'className' => 'ht-bold']]],
             ['merges' => [['row' => 0, 'col' => 0, 'rowspan' => 0, 'colspan' => 2]]],
+            ['classes' => [['row' => 0, 'col' => 0, 'className' => 'ht-fill-pink']]],
+            ['frozen' => ['rows' => 500, 'cols' => 0]],
         ] as $formatting) {
             $this->putJson("/api/v1/spreadsheets/{$sheet->id}", ['formatting' => $formatting])
                 ->assertJsonValidationErrors('formatting');

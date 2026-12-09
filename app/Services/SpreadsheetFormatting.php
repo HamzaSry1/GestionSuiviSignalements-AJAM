@@ -6,19 +6,32 @@ use App\Models\Spreadsheet;
 
 /**
  * The formatting stored next to a grid: merged cells and the CSS classes
- * the grid puts on cells (alignment, tables, borders, bold).
+ * the grid puts on cells (fonts, colours, alignment, number formats, tables,
+ * borders), plus the frozen rows and columns.
  *
  * @phpstan-type Merge array{row: int, col: int, rowspan: int, colspan: int}
  * @phpstan-type CellClass array{row: int, col: int, className: string}
- * @phpstan-type Formatting array{merges: list<Merge>, classes: list<CellClass>}
+ * @phpstan-type Frozen array{rows: int, cols: int}
+ * @phpstan-type Formatting array{merges: list<Merge>, classes: list<CellClass>, frozen?: Frozen}
  */
 class SpreadsheetFormatting
 {
-    /** Class names the grid may store; anything else is rejected. */
+    /** Class names the grid may store, besides the colour ones; anything else is rejected. */
     public const CLASS_NAMES = [
         'htLeft', 'htCenter', 'htRight', 'htJustify', 'htTop', 'htMiddle', 'htBottom',
-        'ht-table', 'ht-table-head', 'ht-table-band', 'ht-border', 'ht-bold', 'ht-edge-top', 'ht-edge-start',
+        'ht-table', 'ht-table-head', 'ht-table-band', 'ht-border', 'ht-edge-top', 'ht-edge-start',
+        'ht-bold', 'ht-italic', 'ht-underline', 'ht-strike', 'ht-nowrap',
+        'ht-fs-sm', 'ht-fs-lg', 'ht-fs-xl',
+        'ht-num-number', 'ht-num-integer', 'ht-num-percent', 'ht-num-currency',
     ];
+
+    /** Palette for text (ht-color-*) and fill (ht-fill-*) colours. */
+    public const COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray'];
+
+    /** Most rows and columns that can be frozen. */
+    public const MAX_FROZEN_ROWS = 100;
+
+    public const MAX_FROZEN_COLS = 50;
 
     /** Most merges or formatted cells one sheet may hold. */
     public const MAX_ENTRIES = 20000;
@@ -44,7 +57,29 @@ class SpreadsheetFormatting
             }
         }
 
+        $frozen = $formatting['frozen'] ?? ['rows' => 0, 'cols' => 0];
+        if (! is_array($frozen) || ! $this->isIndex($frozen['rows'] ?? null, self::MAX_FROZEN_ROWS + 1)
+            || ! $this->isIndex($frozen['cols'] ?? null, self::MAX_FROZEN_COLS + 1)) {
+            return __('The formatting is invalid.');
+        }
+
         return null;
+    }
+
+    /**
+     * Every class name the grid may store.
+     *
+     * @return list<string>
+     */
+    public function allowedClassNames(): array
+    {
+        $colors = [];
+        foreach (self::COLORS as $color) {
+            $colors[] = 'ht-color-'.$color;
+            $colors[] = 'ht-fill-'.$color;
+        }
+
+        return [...self::CLASS_NAMES, ...$colors];
     }
 
     /**
@@ -75,11 +110,19 @@ class SpreadsheetFormatting
             }
         }
 
-        if ($merges === [] && $classes === []) {
+        $frozen = [
+            'rows' => (int) ($formatting['frozen']['rows'] ?? 0),
+            'cols' => (int) ($formatting['frozen']['cols'] ?? 0),
+        ];
+        $isFrozen = $frozen['rows'] > 0 || $frozen['cols'] > 0;
+
+        if ($merges === [] && $classes === [] && ! $isFrozen) {
             return null;
         }
 
-        return ['merges' => $merges, 'classes' => $classes];
+        return $isFrozen
+            ? ['merges' => $merges, 'classes' => $classes, 'frozen' => $frozen]
+            : ['merges' => $merges, 'classes' => $classes];
     }
 
     /**
@@ -122,7 +165,7 @@ class SpreadsheetFormatting
             return false;
         }
 
-        return array_diff(array_filter(explode(' ', $className)), self::CLASS_NAMES) === [];
+        return array_diff(array_filter(explode(' ', $className)), $this->allowedClassNames()) === [];
     }
 
     private function isIndex(mixed $value, int $limit): bool

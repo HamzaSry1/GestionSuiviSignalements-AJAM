@@ -38,3 +38,29 @@
 .handsontable td.ht-bold {
     font-weight: 600;
 }
+
+.handsontable td.ht-italic { font-style: italic; }
+.handsontable td.ht-underline { text-decoration: underline; }
+.handsontable td.ht-strike { text-decoration: line-through; }
+.handsontable td.ht-underline.ht-strike { text-decoration: underline line-through; }
+.handsontable td.ht-nowrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.handsontable td.ht-fs-sm { font-size: 11px; }
+.handsontable td.ht-fs-lg { font-size: 16px; }
+.handsontable td.ht-fs-xl { font-size: 20px; }
+
+.handsontable td.ht-color-red { color: #dc2626 !important; }
+.handsontable td.ht-color-orange { color: #ea580c !important; }
+.handsontable td.ht-color-yellow { color: #ca8a04 !important; }
+.handsontable td.ht-color-green { color: #15803d !important; }
+.handsontable td.ht-color-blue { color: #1d4ed8 !important; }
+.handsontable td.ht-color-purple { color: #7e22ce !important; }
+.handsontable td.ht-color-gray { color: #4b5563 !important; }
+
+.handsontable td.ht-fill-red { background-color: #fee2e2 !important; }
+.handsontable td.ht-fill-orange { background-color: #ffedd5 !important; }
+.handsontable td.ht-fill-yellow { background-color: #fef9c3 !important; }
+.handsontable td.ht-fill-green { background-color: #dcfce7 !important; }
+.handsontable td.ht-fill-blue { background-color: #dbeafe !important; }
+.handsontable td.ht-fill-purple { background-color: #f3e8ff !important; }
+.handsontable td.ht-fill-gray { background-color: #e5e7eb !important; }

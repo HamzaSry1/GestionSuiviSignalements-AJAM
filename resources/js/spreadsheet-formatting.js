@@ -1,11 +1,31 @@
-// Cell formatting kept with the sheet: merged cells and a few CSS classes.
-// The server accepts only these class names (App\Services\SpreadsheetFormatting).
+import Handsontable from 'handsontable';
+
+// Cell formatting kept with the sheet: merged cells, frozen panes and CSS
+// classes. The server accepts only these class names (App\Services\SpreadsheetFormatting).
+const COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray'];
 const CLASS_NAMES = new Set([
     'htLeft', 'htCenter', 'htRight', 'htJustify', 'htTop', 'htMiddle', 'htBottom',
-    'ht-table', 'ht-table-head', 'ht-table-band', 'ht-border', 'ht-bold', 'ht-edge-top', 'ht-edge-start',
+    'ht-table', 'ht-table-head', 'ht-table-band', 'ht-border', 'ht-edge-top', 'ht-edge-start',
+    'ht-bold', 'ht-italic', 'ht-underline', 'ht-strike', 'ht-nowrap',
+    'ht-fs-sm', 'ht-fs-lg', 'ht-fs-xl',
+    'ht-num-number', 'ht-num-integer', 'ht-num-percent', 'ht-num-currency',
+    ...COLORS.flatMap((color) => [`ht-color-${color}`, `ht-fill-${color}`]),
 ]);
 
 const TABLE_CLASSES = ['ht-table', 'ht-table-head', 'ht-table-band', 'ht-border', 'ht-edge-top', 'ht-edge-start'];
+
+/** Classes that exclude each other: setting one removes the others. */
+const GROUPS = {
+    align: (name) => ['htLeft', 'htCenter', 'htRight', 'htJustify'].includes(name),
+    valign: (name) => ['htTop', 'htMiddle', 'htBottom'].includes(name),
+    size: (name) => name.startsWith('ht-fs-'),
+    number: (name) => name.startsWith('ht-num-'),
+    color: (name) => name.startsWith('ht-color-'),
+    fill: (name) => name.startsWith('ht-fill-'),
+};
+
+const MAX_FROZEN_ROWS = 100;
+const MAX_FROZEN_COLS = 50;
 
 /**
  * Grid options that restore saved formatting, skipping anything outside the grid.
@@ -18,6 +38,8 @@ export function formattingOptions(formatting, rowCount, colCount) {
         mergeCells: (formatting?.merges ?? []).filter(
             (merge) => inside(merge) && merge.row + merge.rowspan <= rowCount && merge.col + merge.colspan <= colCount,
         ),
+        fixedRowsTop: Math.min(formatting?.frozen?.rows ?? 0, rowCount),
+        fixedColumnsStart: Math.min(formatting?.frozen?.cols ?? 0, colCount),
     };
 }
 
@@ -36,7 +58,33 @@ export function serializeFormatting(hot) {
     const merges = hot.getPlugin('mergeCells').mergedCellsCollection.mergedCells
         .map(({ row, col, rowspan, colspan }) => ({ row, col, rowspan, colspan }));
 
-    return { merges, classes };
+    const settings = hot.getSettings();
+    const frozen = { rows: settings.fixedRowsTop || 0, cols: settings.fixedColumnsStart || 0 };
+
+    return { merges, classes, frozen };
+}
+
+/**
+ * A text renderer that also applies the number formats (number, integer,
+ * percentage, currency) chosen in the toolbar.
+ */
+export function createRenderer(locale) {
+    const formats = {
+        'ht-num-number': new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        'ht-num-integer': new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
+        'ht-num-percent': new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 }),
+        'ht-num-currency': new Intl.NumberFormat(locale, { style: 'currency', currency: 'MAD' }),
+    };
+
+    return function formattedRenderer(hot, td, row, col, prop, value, cellProperties) {
+        Handsontable.renderers.TextRenderer(hot, td, row, col, prop, value, cellProperties);
+
+        const format = classNames(cellProperties.className).find((name) => formats[name]);
+        const number = typeof value === 'string' ? Number(value.replace(',', '.').trim()) : Number(value);
+        if (format && value !== null && value !== '' && Number.isFinite(number)) {
+            td.textContent = formats[format].format(number);
+        }
+    };
 }
 
 /**
@@ -70,9 +118,53 @@ export function contextMenuItems(hot, t) {
     };
 }
 
+/**
+ * Toolbar commands. Each gets the grid, the selected ranges and the
+ * button's value; the ones that need a selection say so.
+ */
+export const commands = {
+    undo: { run: (hot) => hot.undo() },
+    redo: { run: (hot) => hot.redo() },
+    toggle: { needsSelection: true, run: (hot, ranges, value) => toggleClass(hot, ranges, value) },
+    borders: { needsSelection: true, run: (hot, ranges) => toggleClass(hot, ranges, 'ht-border', true) },
+    align: { needsSelection: true, run: (hot, ranges, value) => setGroupClass(hot, ranges, 'align', value) },
+    valign: { needsSelection: true, run: (hot, ranges, value) => setGroupClass(hot, ranges, 'valign', value) },
+    size: { needsSelection: true, run: (hot, ranges, value) => setGroupClass(hot, ranges, 'size', value) },
+    number: { needsSelection: true, run: (hot, ranges, value) => setGroupClass(hot, ranges, 'number', value) },
+    color: { needsSelection: true, run: (hot, ranges, value) => setGroupClass(hot, ranges, 'color', value) },
+    fill: { needsSelection: true, run: (hot, ranges, value) => setGroupClass(hot, ranges, 'fill', value) },
+    table: { needsSelection: true, run: (hot, ranges) => formatAsTable(hot, ranges) },
+    merge: { needsSelection: true, run: (hot, ranges) => toggleMerge(hot, ranges) },
+    clear: { needsSelection: true, run: (hot, ranges) => clearFormatting(hot, ranges) },
+    freeze: { run: (hot) => toggleFreeze(hot) },
+    'row-above': { needsSelection: true, run: (hot, ranges) => hot.alter('insert_row_above', ranges[0].fromRow) },
+    'row-below': { needsSelection: true, run: (hot, ranges) => hot.alter('insert_row_below', ranges[0].toRow) },
+    'col-before': { needsSelection: true, run: (hot, ranges) => hot.alter('insert_col_start', ranges[0].fromCol) },
+    'col-after': { needsSelection: true, run: (hot, ranges) => hot.alter('insert_col_end', ranges[0].toCol) },
+    'remove-rows': { needsSelection: true, run: (hot, ranges) => removeLines(hot, ranges, 'row') },
+    'remove-cols': { needsSelection: true, run: (hot, ranges) => removeLines(hot, ranges, 'col') },
+};
+
 /** The grid's current selection as plain ranges, or an empty list. */
 export function selectedRanges(hot) {
     return (hot.getSelectedRange() ?? []).map((range) => normalize(range.from, range.to));
+}
+
+/** Class names on the active cell, plus "frozen" when panes are frozen. */
+export function activeClassNames(hot) {
+    const cell = hot.getSelectedRangeLast()?.highlight;
+    const names = cell && cell.row >= 0 && cell.col >= 0 ? classNames(hot.getCellMeta(cell.row, cell.col).className) : [];
+    const settings = hot.getSettings();
+    if (settings.fixedRowsTop || settings.fixedColumnsStart) {
+        names.push('frozen');
+    }
+
+    return names;
+}
+
+/** Which class of a group (size, number…) the active cell has, or ''. */
+export function activeGroupClass(names, group) {
+    return names.find(GROUPS[group]) ?? '';
 }
 
 /**
@@ -80,21 +172,17 @@ export function selectedRanges(hot) {
  * banded rows, like Excel's "Format as Table".
  */
 export function formatAsTable(hot, ranges) {
-    hot.batch(() => {
-        for (const range of ranges) {
-            forEachCell(range, (row, col) => {
-                const names = classNames(hot.getCellMeta(row, col).className).filter((name) => !TABLE_CLASSES.includes(name));
-                names.push('ht-table', ...edgeClasses(range, row, col));
-                if (row === range.fromRow) {
-                    names.push('ht-table-head');
-                } else if ((row - range.fromRow) % 2 === 0) {
-                    names.push('ht-table-band');
-                }
-                hot.setCellMeta(row, col, 'className', names.join(' '));
-            });
+    updateClasses(hot, ranges, (names, row, col, range) => {
+        const kept = names.filter((name) => !TABLE_CLASSES.includes(name));
+        kept.push('ht-table', ...edgeClasses(range, row, col));
+        if (row === range.fromRow) {
+            kept.push('ht-table-head');
+        } else if ((row - range.fromRow) % 2 === 0) {
+            kept.push('ht-table-band');
         }
+
+        return kept;
     });
-    hot.render();
 }
 
 /** Adds a class to every selected cell, or removes it if they all have it. */
@@ -106,29 +194,79 @@ export function toggleClass(hot, ranges, name, withEdges = false) {
         });
     }
 
-    hot.batch(() => {
-        for (const range of ranges) {
-            forEachCell(range, (row, col) => {
-                const edges = withEdges ? edgeClasses(range, row, col) : [];
-                let names = classNames(hot.getCellMeta(row, col).className)
-                    .filter((existing) => existing !== name && !(withEdges && existing.startsWith('ht-edge-')));
-                if (!allHaveIt) {
-                    names = [...names, name, ...edges];
-                }
-                hot.setCellMeta(row, col, 'className', [...new Set(names)].join(' '));
-            });
-        }
+    updateClasses(hot, ranges, (names, row, col, range) => {
+        const kept = names.filter((existing) => existing !== name && !(withEdges && existing.startsWith('ht-edge-')));
+
+        return allHaveIt ? kept : [...kept, name, ...(withEdges ? edgeClasses(range, row, col) : [])];
     });
-    hot.render();
+}
+
+/** Replaces the class of one group (alignment, size, colour…); '' removes it. */
+export function setGroupClass(hot, ranges, group, name) {
+    updateClasses(hot, ranges, (names) => [...names.filter((existing) => !GROUPS[group](existing)), ...(name ? [name] : [])]);
 }
 
 /** Removes classes and merged cells from the selected cells. */
 export function clearFormatting(hot, ranges) {
     const mergeCells = hot.getPlugin('mergeCells');
+    for (const range of ranges) {
+        mergeCells.unmerge(range.fromRow, range.fromCol, range.toRow, range.toCol);
+    }
+    updateClasses(hot, ranges, () => []);
+}
+
+function toggleMerge(hot, ranges) {
+    const mergeCells = hot.getPlugin('mergeCells');
+    const { fromRow, fromCol, toRow, toCol } = ranges[0];
+    const merged = mergeCells.mergedCellsCollection.get(fromRow, fromCol);
+
+    if (merged && merged.row === fromRow && merged.col === fromCol
+        && merged.row + merged.rowspan - 1 >= toRow && merged.col + merged.colspan - 1 >= toCol) {
+        mergeCells.unmerge(fromRow, fromCol, toRow, toCol);
+    } else if (fromRow !== toRow || fromCol !== toCol) {
+        mergeCells.merge(fromRow, fromCol, toRow, toCol);
+    }
+    hot.render();
+}
+
+// Like Excel: freeze the rows above and the columns before the active cell
+// (the first row when A1 is active); a second click unfreezes.
+function toggleFreeze(hot) {
+    const settings = hot.getSettings();
+    if (settings.fixedRowsTop || settings.fixedColumnsStart) {
+        hot.updateSettings({ fixedRowsTop: 0, fixedColumnsStart: 0 });
+        return;
+    }
+
+    const cell = hot.getSelectedRangeLast()?.highlight;
+    let rows = Math.max(0, cell?.row ?? 1);
+    const cols = Math.max(0, cell?.col ?? 0);
+    if (rows === 0 && cols === 0) rows = 1;
+
+    hot.updateSettings({
+        fixedRowsTop: Math.min(rows, MAX_FROZEN_ROWS),
+        fixedColumnsStart: Math.min(cols, MAX_FROZEN_COLS),
+    });
+}
+
+// Delete from the end so earlier indexes stay valid.
+function removeLines(hot, ranges, axis) {
+    const indexes = new Set();
+    for (const range of ranges) {
+        const [from, to] = axis === 'row' ? [range.fromRow, range.toRow] : [range.fromCol, range.toCol];
+        for (let index = from; index <= to; index++) indexes.add(index);
+    }
+    const groups = [...indexes].sort((a, b) => b - a).map((index) => [index, 1]);
+    hot.alter(axis === 'row' ? 'remove_row' : 'remove_col', groups);
+}
+
+function updateClasses(hot, ranges, change) {
     hot.batch(() => {
         for (const range of ranges) {
-            mergeCells.unmerge(range.fromRow, range.fromCol, range.toRow, range.toCol);
-            forEachCell(range, (row, col) => hot.setCellMeta(row, col, 'className', ''));
+            forEachCell(range, (row, col) => {
+                const names = change(classNames(hot.getCellMeta(row, col).className), row, col, range);
+                hot.setCellMeta(row, col, 'className', [...new Set(names)].join(' '));
+            });
         }
     });
     hot.render();
@@ -165,7 +303,7 @@ function forEachCell(range, callback) {
 }
 
 function classNames(className) {
-    if (Array.isArray(className)) return className;
+    if (Array.isArray(className)) return [...className];
 
     return (className ?? '').split(' ').filter(Boolean);
 }
