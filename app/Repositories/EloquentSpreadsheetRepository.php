@@ -13,7 +13,8 @@ class EloquentSpreadsheetRepository implements SpreadsheetRepositoryInterface
     {
         // Listing does not need the (potentially large) grid payload.
         return $user->spreadsheets()
-            ->select(['id', 'user_id', 'year', 'title', 'created_at', 'updated_at'])
+            ->select(['id', 'user_id', 'year', 'title', 'edited_at', 'created_at', 'updated_at'])
+            ->with('latestSubmission:id,spreadsheet_id,submitted_at')
             ->orderByDesc('year')
             ->get();
     }

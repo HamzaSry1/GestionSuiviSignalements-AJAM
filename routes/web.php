@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\StatisticsController;
+use App\Http\Controllers\Admin\SubmissionController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SpreadsheetPageController;
@@ -21,7 +22,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/{spreadsheet}', 'destroy')->name('destroy');
     });
 
-    Route::get('/admin', StatisticsController::class)->middleware('can:access-admin')->name('admin.dashboard');
+    Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', StatisticsController::class)->name('dashboard');
+        Route::get('/submissions', [SubmissionController::class, 'index'])->name('submissions.index');
+        Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
+    });
 });
 
 Route::middleware('auth')->group(function () {

@@ -33,10 +33,12 @@ if (container) {
 
 async function init(el) {
     const url = el.dataset.url;
+    const readOnly = el.dataset.readonly === 'true';
     const { data: sheet } = await request('GET', url);
 
     const hot = new Handsontable(el, {
         data: sheet.cells,
+        readOnly,
         themeName: 'ht-theme-main',
         licenseKey: LICENSE_KEY,
         language: el.dataset.language,
@@ -46,18 +48,22 @@ async function init(el) {
         height: 'calc(100vh - 220px)',
         width: '100%',
         stretchH: 'none',
-        contextMenu: true,
+        contextMenu: readOnly ? ['copy'] : true,
         dropdownMenu: true,
         filters: true,
         manualColumnResize: true,
         manualRowResize: true,
         copyPaste: true,
         undo: true,
-        minSpareRows: 1,
+        minSpareRows: readOnly ? 0 : 1,
         autoWrapRow: true,
         autoWrapCol: true,
         outsideClickDeselects: false,
     });
+
+    if (readOnly) {
+        return;
+    }
 
     let dirty = false;
     let saving = false;
@@ -132,6 +138,38 @@ async function init(el) {
     });
     window.addEventListener('beforeunload', (event) => {
         if (dirty || saving) event.preventDefault();
+    });
+
+    // Submitting first saves pending edits, so the administration receives
+    // exactly what the user sees.
+    const submitButton = document.getElementById('submit-button');
+    const submissionStatus = document.getElementById('submission-status');
+    const submitUrl = el.dataset.submitUrl;
+
+    submitButton?.addEventListener('click', async () => {
+        if (!submitUrl || !window.confirm(t.confirmSubmit)) return;
+
+        submitButton.disabled = true;
+        try {
+            while (saving) {
+                await new Promise((resolve) => setTimeout(resolve, 100));
+            }
+            dirty = true;
+            await save();
+            if (dirty) return; // save() already showed the error
+
+            setStatus(t.submitting);
+            await request('POST', submitUrl);
+            setStatus(t.saved);
+            if (submissionStatus) {
+                submissionStatus.textContent = `${t.submitted} (${t.justNow})`;
+                submissionStatus.classList.add('text-green-700');
+            }
+        } catch (error) {
+            setStatus(error.message || t.failed, true);
+        } finally {
+            submitButton.disabled = false;
+        }
     });
 }
 

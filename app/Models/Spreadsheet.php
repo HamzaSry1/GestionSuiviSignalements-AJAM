@@ -6,6 +6,9 @@ use Database\Factories\SpreadsheetFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 /**
  * A user's Handsontable grid for one year.
@@ -15,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $year
  * @property string $title
  * @property array<int, array<int, scalar|null>> $cells
+ * @property Carbon|null $edited_at
  */
 class Spreadsheet extends Model
 {
@@ -31,13 +35,14 @@ class Spreadsheet extends Model
 
     public const MAX_COLS = 200;
 
-    protected $fillable = ['year', 'title', 'cells'];
+    protected $fillable = ['year', 'title', 'cells', 'edited_at'];
 
     protected function casts(): array
     {
         return [
             'year' => 'integer',
             'cells' => 'array',
+            'edited_at' => 'datetime',
         ];
     }
 
@@ -45,6 +50,33 @@ class Spreadsheet extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return HasMany<SpreadsheetSubmission, $this> */
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(SpreadsheetSubmission::class);
+    }
+
+    /** @return HasOne<SpreadsheetSubmission, $this> */
+    public function latestSubmission(): HasOne
+    {
+        return $this->hasOne(SpreadsheetSubmission::class)->latestOfMany('submitted_at');
+    }
+
+    /**
+     * Whether the cells changed after the last submission (or were never submitted).
+     * Expects the latestSubmission relation to be loaded when called in a loop.
+     */
+    public function hasUnsubmittedChanges(): bool
+    {
+        $latest = $this->latestSubmission;
+
+        if ($latest === null) {
+            return true;
+        }
+
+        return $this->edited_at !== null && $this->edited_at->greaterThan($latest->submitted_at);
     }
 
     /** @return array<int, array<int, null>> */

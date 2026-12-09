@@ -52,6 +52,15 @@
                         </div>
 
                         <div class="flex items-center gap-3 text-sm">
+                            @if ($spreadsheet->latestSubmission === null)
+                                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ __('Draft, not submitted') }}</span>
+                            @elseif ($spreadsheet->hasUnsubmittedChanges())
+                                <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800"
+                                      title="{{ __('Last submitted :time', ['time' => $spreadsheet->latestSubmission->submitted_at->diffForHumans()]) }}">{{ __('Changed since submission') }}</span>
+                            @else
+                                <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800"
+                                      title="{{ $spreadsheet->latestSubmission->submitted_at->diffForHumans() }}">{{ __('Submitted') }}</span>
+                            @endif
                             <span class="text-gray-400">{{ __('Updated') }} {{ $spreadsheet->updated_at->diffForHumans() }}</span>
                             <a href="{{ route('spreadsheets.show', $spreadsheet->year) }}" class="text-gray-700 hover:text-gray-900">{{ __('Open') }}</a>
                             <button type="button" x-show="! editing" x-on:click="editing = true" class="text-gray-700 hover:text-gray-900">{{ __('Rename') }}</button>

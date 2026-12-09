@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Spreadsheet;
+use App\Models\SpreadsheetSubmission;
 use App\Models\User;
 use App\Services\SpreadsheetStatisticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,27 +35,35 @@ class AdminStatisticsTest extends TestCase
         $this->assertFalse($user->refresh()->is_admin);
     }
 
-    public function test_overview_counts_sheets_users_and_content(): void
+    public function test_overview_only_counts_submitted_content(): void
     {
         $alice = User::factory()->create();
         $bob = User::factory()->create();
         User::factory()->create(); // a user without sheets
 
-        Spreadsheet::factory()->for($alice)->create(['year' => 2025, 'cells' => [['a', null, 3], [null, null, null], ['', 'b', null]]]);
-        Spreadsheet::factory()->for($alice)->create(['year' => 2026, 'cells' => [[1]]]);
-        Spreadsheet::factory()->for($bob)->create(['year' => 2026, 'cells' => [[null]]]);
-        Spreadsheet::factory()->for($bob)->create(['year' => 2020, 'cells' => [['x']], 'updated_at' => now()->subYear()]);
+        $aliceDraft = Spreadsheet::factory()->for($alice)->create(['year' => 2025, 'cells' => [['ignored draft']]]);
+        $aliceSheet = Spreadsheet::factory()->for($alice)->create(['year' => 2026]);
+        $bobSheet = Spreadsheet::factory()->for($bob)->create(['year' => 2026]);
+        $bobOld = Spreadsheet::factory()->for($bob)->create(['year' => 2020]);
+
+        // Two versions of Alice's sheet: only the latest one counts.
+        SpreadsheetSubmission::factory()->for($aliceSheet)->for($alice)->create(['cells' => [['old', 'old', 'old']], 'submitted_at' => now()->subDay()]);
+        SpreadsheetSubmission::factory()->for($aliceSheet)->for($alice)->create(['cells' => [['a', null, 3], [null, null, null], ['', 'b', null]]]);
+        SpreadsheetSubmission::factory()->for($bobSheet)->for($bob)->create(['cells' => [[1]], 'submitted_at' => now()->subHour()]);
+        SpreadsheetSubmission::factory()->for($bobOld)->for($bob)->create(['cells' => [['x']], 'submitted_at' => now()->subYear()]);
 
         $stats = app(SpreadsheetStatisticsService::class)->overview();
 
         $this->assertSame(3, $stats['users']);
         $this->assertSame(4, $stats['spreadsheets']);
+        $this->assertSame(3, $stats['submitted']);
+        $this->assertSame(1, $stats['awaiting']); // the never-submitted draft
         $this->assertSame(2, $stats['active_users']);
-        $this->assertSame(1.3, $stats['avg_per_user']);
         $this->assertSame(5, $stats['filled_cells']); // a, 3, b, 1, x
         $this->assertSame(4, $stats['used_rows']);
-        $this->assertSame([2026 => 2, 2025 => 1, 2020 => 1], $stats['per_year']->pluck('total', 'year')->all());
-        $this->assertSame($alice->id, $stats['top_users']->first()->id);
+        $this->assertSame([2026 => 2, 2020 => 1], $stats['per_year']->pluck('total', 'year')->all());
+        $this->assertSame([$bob->id, $alice->id], $stats['top_users']->pluck('id')->all());
+        $this->assertTrue($stats['recent']->first()->is($aliceSheet->latestSubmission));
     }
 
     public function test_admin_page_shows_the_metrics(): void
@@ -64,6 +73,6 @@ class AdminStatisticsTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())->get('/admin')
             ->assertOk()
             ->assertSee('Statistiques de tous les tableaux')
-            ->assertSee('Tableaux par année');
+            ->assertSee('Tableaux soumis par année');
     }
 }

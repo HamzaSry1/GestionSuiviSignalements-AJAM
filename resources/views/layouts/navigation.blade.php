@@ -16,8 +16,15 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
                     @can('access-admin')
-                        <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
+                        <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
                             {{ __('Administration') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.submissions.index')" :active="request()->routeIs('admin.submissions.*')">
+                            {{ __('Submissions') }}
+                            @if ($unread = Auth::user()->unreadNotifications()->count())
+                                <span class="ms-2 inline-flex min-w-5 justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white"
+                                      title="{{ __('New submissions: :count', ['count' => $unread]) }}">{{ $unread }}</span>
+                            @endif
                         </x-nav-link>
                     @endcan
                 </div>
@@ -78,8 +85,11 @@
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
             @can('access-admin')
-                <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
+                <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
                     {{ __('Administration') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.submissions.index')" :active="request()->routeIs('admin.submissions.*')">
+                    {{ __('Submissions') }} @if ($unread = Auth::user()->unreadNotifications()->count()) ({{ $unread }}) @endif
                 </x-responsive-nav-link>
             @endcan
             <x-language-switcher class="px-4 pt-2" />

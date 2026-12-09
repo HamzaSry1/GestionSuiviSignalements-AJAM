@@ -25,6 +25,12 @@ class User extends Authenticatable
         return $this->hasMany(Spreadsheet::class);
     }
 
+    /** @return HasMany<SpreadsheetSubmission, $this> */
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(SpreadsheetSubmission::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

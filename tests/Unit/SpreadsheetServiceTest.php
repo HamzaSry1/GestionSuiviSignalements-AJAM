@@ -36,9 +36,9 @@ class SpreadsheetServiceTest extends TestCase
     {
         $sheet = new Spreadsheet;
         $repo = Mockery::mock(SpreadsheetRepositoryInterface::class);
-        $repo->shouldReceive('update')->once()->with($sheet, [
-            'cells' => [['a', null], [null, 3]],
-        ])->andReturn($sheet);
+        $repo->shouldReceive('update')->once()->with($sheet, Mockery::on(
+            fn (array $attrs) => $attrs['cells'] === [['a', null], [null, 3]] && isset($attrs['edited_at'])
+        ))->andReturn($sheet);
 
         (new SpreadsheetService($repo))->update($sheet, [
             'cells' => [3 => ['a', ''], 7 => [5 => '', 9 => 3]],
