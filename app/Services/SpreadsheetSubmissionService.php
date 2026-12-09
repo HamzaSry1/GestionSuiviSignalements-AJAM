@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
  */
 class SpreadsheetSubmissionService
 {
+    public function __construct(private readonly SpreadsheetFormatting $formatting) {}
+
     public function submit(Spreadsheet $spreadsheet): SpreadsheetSubmission
     {
         $submission = DB::transaction(function () use ($spreadsheet): SpreadsheetSubmission {
@@ -20,7 +22,8 @@ class SpreadsheetSubmissionService
             $submission = $spreadsheet->submissions()->make([
                 'year' => $spreadsheet->year,
                 'title' => $spreadsheet->title,
-                'cells' => $this->trimEmptyEdges($spreadsheet->cells),
+                'cells' => $this->trimEmptyEdges($spreadsheet->cells, $this->formatting->extent($spreadsheet->formatting)),
+                'formatting' => $spreadsheet->formatting,
                 'submitted_at' => now(),
             ]);
             $submission->user()->associate($spreadsheet->user_id);
@@ -49,20 +52,21 @@ class SpreadsheetSubmissionService
 
     /**
      * Drop trailing empty rows and columns (the grid always keeps spare ones),
-     * so the snapshot holds only the part the user filled in.
+     * so the snapshot holds only the part the user filled in or formatted.
      *
      * @param  array<int, array<int, scalar|null>>  $cells
+     * @param  array{rows: int, cols: int}  $keep  area to keep even when empty
      * @return array<int, array<int, scalar|null>>
      */
-    private function trimEmptyEdges(array $cells): array
+    private function trimEmptyEdges(array $cells, array $keep): array
     {
         $isEmpty = fn ($cell): bool => $cell === null || $cell === '';
 
-        while ($cells !== [] && array_all(end($cells), $isEmpty)) {
+        while (count($cells) > $keep['rows'] && array_all(end($cells), $isEmpty)) {
             array_pop($cells);
         }
 
-        $width = 0;
+        $width = min($keep['cols'], max(array_map('count', $cells ?: [[]])));
         foreach ($cells as $row) {
             for ($c = count($row) - 1; $c >= $width; $c--) {
                 if (! $isEmpty($row[$c])) {

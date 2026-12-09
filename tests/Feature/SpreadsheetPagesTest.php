@@ -39,6 +39,19 @@ class SpreadsheetPagesTest extends TestCase
             ->assertDontSee('Not mine');
     }
 
+    public function test_the_new_spreadsheet_form_suggests_the_first_free_year(): void
+    {
+        $this->travelTo(now()->setDate(2026, 6, 1));
+        $user = User::factory()->create();
+        Spreadsheet::factory()->for($user)->create(['year' => 2026]);
+        Spreadsheet::factory()->for($user)->create(['year' => 2027]);
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Nouveau tableau')
+            ->assertSee('value="2028"', false);
+    }
+
     public function test_creating_a_year_redirects_to_its_sheet(): void
     {
         $user = User::factory()->create();

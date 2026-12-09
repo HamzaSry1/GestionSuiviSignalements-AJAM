@@ -17,6 +17,7 @@ class SpreadsheetResource extends JsonResource
             'title' => $this->title,
             // Only present when the grid was loaded (not on the index listing).
             'cells' => $this->when(array_key_exists('cells', $this->resource->getAttributes()), fn () => $this->cells),
+            'formatting' => $this->when(array_key_exists('cells', $this->resource->getAttributes()), fn () => $this->formatting),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

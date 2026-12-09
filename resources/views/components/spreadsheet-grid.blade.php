@@ -16,6 +16,11 @@
         'submitting' => __('Submitting…'),
         'submitted' => __('Submitted to the administration'),
         'justNow' => __('just now'),
+        'formatAsTable' => __('Format as table'),
+        'borders' => __('Borders'),
+        'bold' => __('Bold'),
+        'clearFormatting' => __('Clear formatting'),
+        'selectCells' => __('Select the cells to format first.'),
     ];
 @endphp
 

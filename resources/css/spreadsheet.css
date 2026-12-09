@@ -1,0 +1,40 @@
+/* Cell formatting stored with the sheet (see App\Services\SpreadsheetFormatting). */
+
+.handsontable td.ht-table,
+.handsontable td.ht-border {
+    border-color: #64748b !important;
+}
+
+.handsontable td.ht-edge-top {
+    box-shadow: inset 0 1px 0 #64748b;
+}
+
+.handsontable td.ht-edge-start {
+    box-shadow: inset 1px 0 0 #64748b;
+}
+
+.handsontable td.ht-edge-top.ht-edge-start {
+    box-shadow: inset 1px 1px 0 #64748b;
+}
+
+[dir='rtl'] .handsontable td.ht-edge-start {
+    box-shadow: inset -1px 0 0 #64748b;
+}
+
+[dir='rtl'] .handsontable td.ht-edge-top.ht-edge-start {
+    box-shadow: inset -1px 1px 0 #64748b;
+}
+
+.handsontable td.ht-table-head {
+    background-color: #1f5135 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.handsontable td.ht-table-band {
+    background-color: #f1f5f2 !important;
+}
+
+.handsontable td.ht-bold {
+    font-weight: 600;
+}

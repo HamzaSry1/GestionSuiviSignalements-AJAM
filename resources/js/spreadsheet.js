@@ -3,6 +3,14 @@ import { registerAllModules } from 'handsontable/registry';
 import { registerLanguageDictionary, arAR, frFR } from 'handsontable/i18n';
 import 'handsontable/styles/handsontable.min.css';
 import 'handsontable/styles/ht-theme-main.min.css';
+import '../css/spreadsheet.css';
+import {
+    contextMenuItems,
+    formatAsTable,
+    formattingOptions,
+    selectedRanges,
+    serializeFormatting,
+} from './spreadsheet-formatting';
 
 registerAllModules();
 registerLanguageDictionary(arAR);
@@ -34,6 +42,7 @@ async function init(el) {
     const url = el.dataset.url;
     const readOnly = el.dataset.readonly === 'true';
     const { data: sheet } = await request('GET', url);
+    const formatting = formattingOptions(sheet.formatting, sheet.cells.length, sheet.cells[0]?.length ?? 0);
 
     const hot = new Handsontable(el, {
         data: sheet.cells,
@@ -47,7 +56,8 @@ async function init(el) {
         height: 'calc(100vh - 220px)',
         width: '100%',
         stretchH: 'none',
-        contextMenu: readOnly ? ['copy'] : true,
+        cell: formatting.cell,
+        mergeCells: formatting.mergeCells,
         dropdownMenu: true,
         filters: true,
         manualColumnResize: true,
@@ -61,8 +71,11 @@ async function init(el) {
     });
 
     if (readOnly) {
+        hot.updateSettings({ contextMenu: ['copy'] });
         return;
     }
+
+    hot.updateSettings({ contextMenu: { items: contextMenuItems(hot, t) } });
 
     let dirty = false;
     let saving = false;
@@ -75,7 +88,7 @@ async function init(el) {
         dirty = false;
         setStatus(t.saving, 'busy');
         try {
-            await request('PUT', url, { cells: hot.getSourceData() });
+            await request('PUT', url, { cells: hot.getSourceData(), formatting: serializeFormatting(hot) });
             setStatus(dirty ? t.unsaved : t.saved, dirty ? 'busy' : 'ok');
         } catch (error) {
             dirty = true;
@@ -102,10 +115,21 @@ async function init(el) {
     for (const hook of ['afterCreateRow', 'afterRemoveRow', 'afterCreateCol', 'afterRemoveCol']) {
         hot.addHook(hook, () => markDirty(hook));
     }
+    hot.addHook('afterSetCellMeta', (row, col, key) => key === 'className' && markDirty('format'));
+    hot.addHook('afterMergeCells', (range, parent, auto) => !auto && markDirty('merge'));
+    hot.addHook('afterUnmergeCells', (range, auto) => !auto && markDirty('unmerge'));
 
     const actions = {
         'add-row': () => hot.alter('insert_row_below'),
         'add-column': () => hot.alter('insert_col_end'),
+        'format-table': () => {
+            const ranges = selectedRanges(hot);
+            if (!ranges.length) {
+                setStatus(t.selectCells, 'error');
+                return;
+            }
+            formatAsTable(hot, ranges);
+        },
         'remove-rows': () => {
             const ranges = hot.getSelectedRange();
             if (!ranges?.length) {

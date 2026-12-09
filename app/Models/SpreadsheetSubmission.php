@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $year
  * @property string $title
  * @property array<int, array<int, scalar|null>> $cells
+ * @property array{merges: list<array<string, int>>, classes: list<array<string, int|string>>}|null $formatting
  * @property Carbon $submitted_at
  */
 class SpreadsheetSubmission extends Model
@@ -24,13 +25,14 @@ class SpreadsheetSubmission extends Model
     /** @use HasFactory<SpreadsheetSubmissionFactory> */
     use HasFactory;
 
-    protected $fillable = ['year', 'title', 'cells', 'submitted_at'];
+    protected $fillable = ['year', 'title', 'cells', 'formatting', 'submitted_at'];
 
     protected function casts(): array
     {
         return [
             'year' => 'integer',
             'cells' => 'array',
+            'formatting' => 'array',
             'submitted_at' => 'datetime',
         ];
     }

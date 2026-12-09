@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $year
  * @property string $title
  * @property array<int, array<int, scalar|null>> $cells
+ * @property array{merges: list<array<string, int>>, classes: list<array<string, int|string>>}|null $formatting
  * @property Carbon|null $edited_at
  */
 class Spreadsheet extends Model
@@ -35,13 +36,14 @@ class Spreadsheet extends Model
 
     public const MAX_COLS = 200;
 
-    protected $fillable = ['year', 'title', 'cells', 'edited_at'];
+    protected $fillable = ['year', 'title', 'cells', 'formatting', 'edited_at'];
 
     protected function casts(): array
     {
         return [
             'year' => 'integer',
             'cells' => 'array',
+            'formatting' => 'array',
             'edited_at' => 'datetime',
         ];
     }

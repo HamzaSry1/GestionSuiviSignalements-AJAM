@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Spreadsheet;
+use App\Services\SpreadsheetFormatting;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -18,7 +19,21 @@ class UpdateSpreadsheetRequest extends FormRequest
         return [
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'cells' => ['sometimes', 'present', 'array', 'max:'.Spreadsheet::MAX_ROWS, $this->gridRule()],
+            'formatting' => ['sometimes', 'nullable', 'array', $this->formattingRule()],
         ];
+    }
+
+    /**
+     * Merged cells and cell classes, checked in one pass like the grid.
+     */
+    private function formattingRule(): Closure
+    {
+        return function (string $attribute, mixed $formatting, Closure $fail): void {
+            $error = app(SpreadsheetFormatting::class)->firstError($formatting);
+            if ($error !== null) {
+                $fail($error);
+            }
+        };
     }
 
     /**

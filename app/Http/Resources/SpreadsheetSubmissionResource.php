@@ -20,6 +20,7 @@ class SpreadsheetSubmissionResource extends JsonResource
             'year' => $this->year,
             'title' => $this->title,
             'cells' => $this->cells,
+            'formatting' => $this->formatting,
             'submitted_at' => $this->submitted_at->toIso8601String(),
             'user' => $this->whenLoaded('user', fn () => ['id' => $this->user->id, 'name' => $this->user->name]),
         ];

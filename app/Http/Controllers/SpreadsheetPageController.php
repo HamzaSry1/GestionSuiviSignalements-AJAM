@@ -23,9 +23,11 @@ class SpreadsheetPageController extends Controller
      */
     public function index(Request $request): View
     {
+        $spreadsheets = $this->service->listFor($request->user());
+
         return view('spreadsheets.index', [
-            'spreadsheets' => $this->service->listFor($request->user()),
-            'suggestedYear' => (int) now()->year,
+            'spreadsheets' => $spreadsheets,
+            'suggestedYear' => $this->firstFreeYear($spreadsheets->pluck('year')->all()),
         ]);
     }
 
@@ -66,5 +68,21 @@ class SpreadsheetPageController extends Controller
         $this->service->delete($spreadsheet);
 
         return redirect()->route('dashboard')->with('status', __('Spreadsheet deleted.'));
+    }
+
+    /**
+     * The first year from the current one that has no spreadsheet yet.
+     *
+     * @param  array<int, int>  $usedYears
+     */
+    private function firstFreeYear(array $usedYears): int
+    {
+        $year = (int) now()->year;
+
+        while (in_array($year, $usedYears, true)) {
+            $year++;
+        }
+
+        return $year;
     }
 }

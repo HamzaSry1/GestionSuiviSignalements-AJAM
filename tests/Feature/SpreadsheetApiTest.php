@@ -97,6 +97,41 @@ class SpreadsheetApiTest extends TestCase
         ])->assertJsonValidationErrors('cells');
     }
 
+    public function test_owner_can_save_the_formatting(): void
+    {
+        $sheet = Spreadsheet::factory()->create();
+        $formatting = [
+            'merges' => [['row' => 0, 'col' => 0, 'rowspan' => 1, 'colspan' => 2]],
+            'classes' => [
+                ['row' => 0, 'col' => 0, 'className' => 'ht-table ht-table-head htCenter'],
+                ['row' => 1, 'col' => 0, 'className' => ''],
+            ],
+        ];
+
+        $this->actingAs($sheet->user)->putJson("/api/v1/spreadsheets/{$sheet->id}", ['formatting' => $formatting])
+            ->assertOk()
+            ->assertJsonPath('data.formatting.merges', $formatting['merges'])
+            ->assertJsonPath('data.formatting.classes', [['row' => 0, 'col' => 0, 'className' => 'ht-table ht-table-head htCenter']]);
+
+        $this->assertNotNull($sheet->fresh()->edited_at);
+    }
+
+    public function test_formatting_is_validated(): void
+    {
+        $sheet = Spreadsheet::factory()->create();
+        $this->actingAs($sheet->user);
+
+        foreach ([
+            'nope',
+            ['classes' => [['row' => 0, 'col' => 0, 'className' => 'evil" onclick']]],
+            ['classes' => [['row' => -1, 'col' => 0, 'className' => 'ht-bold']]],
+            ['merges' => [['row' => 0, 'col' => 0, 'rowspan' => 0, 'colspan' => 2]]],
+        ] as $formatting) {
+            $this->putJson("/api/v1/spreadsheets/{$sheet->id}", ['formatting' => $formatting])
+                ->assertJsonValidationErrors('formatting');
+        }
+    }
+
     public function test_users_cannot_touch_someone_elses_sheet(): void
     {
         $sheet = Spreadsheet::factory()->create();

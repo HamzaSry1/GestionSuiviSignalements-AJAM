@@ -1,36 +1,48 @@
 <x-app-layout :title="__('Dashboard')">
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('My spreadsheets') }}
-        </h2>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                {{ __('My spreadsheets') }}
+            </h2>
+            <button type="button" x-data x-on:click="$dispatch('open-modal', 'new-spreadsheet')" class="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1">
+                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" /></svg>
+                {{ __('New spreadsheet') }}
+            </button>
+        </div>
     </x-slot>
+
+    <x-modal name="new-spreadsheet" :show="$errors->has('year') || $errors->has('title') || request()->boolean('new')" maxWidth="md" focusable>
+        <form method="POST" action="{{ route('spreadsheets.store') }}" class="p-6">
+            @csrf
+            <h3 class="text-lg font-medium text-gray-900">{{ __('New spreadsheet for a year') }}</h3>
+
+            <div class="mt-5 space-y-4">
+                <div>
+                    <x-input-label for="year" :value="__('Year')" />
+                    <x-text-input id="year" name="year" type="number" min="1900" max="2100"
+                                  class="mt-1 block w-32" :value="old('year', $suggestedYear)" required />
+                    <x-input-error :messages="$errors->get('year')" class="mt-2" />
+                </div>
+                <div>
+                    <x-input-label for="title" :value="__('Title (optional)')" />
+                    <x-text-input id="title" name="title" type="text" class="mt-1 block w-full"
+                                  :value="old('title')" maxlength="255" />
+                    <x-input-error :messages="$errors->get('title')" class="mt-2" />
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" x-on:click="$dispatch('close')" class="inline-flex h-9 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">{{ __('Cancel') }}</button>
+                <button type="submit" class="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1">{{ __('Create') }}</button>
+            </div>
+        </form>
+    </x-modal>
 
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
             @if (session('status'))
                 <div class="rounded-md bg-green-50 px-4 py-3 text-sm text-green-800" role="status">{{ session('status') }}</div>
             @endif
-
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <h3 class="font-medium text-gray-900 mb-4">{{ __('New spreadsheet for a year') }}</h3>
-
-                <form method="POST" action="{{ route('spreadsheets.store') }}" class="flex flex-wrap items-end gap-4">
-                    @csrf
-                    <div>
-                        <x-input-label for="year" :value="__('Year')" />
-                        <x-text-input id="year" name="year" type="number" min="1900" max="2100"
-                                      class="mt-1 block w-32" :value="old('year', $suggestedYear)" required />
-                    </div>
-                    <div class="flex-1 min-w-48">
-                        <x-input-label for="title" :value="__('Title (optional)')" />
-                        <x-text-input id="title" name="title" type="text" class="mt-1 block w-full"
-                                      :value="old('title')" maxlength="255" />
-                    </div>
-                    <x-primary-button>{{ __('Create') }}</x-primary-button>
-                </form>
-                <x-input-error :messages="$errors->get('year')" class="mt-2" />
-                <x-input-error :messages="$errors->get('title')" class="mt-2" />
-            </div>
 
             <div class="bg-white shadow-sm sm:rounded-lg divide-y">
                 @forelse ($spreadsheets as $spreadsheet)
@@ -73,7 +85,13 @@
                         </div>
                     </div>
                 @empty
-                    <p class="px-6 py-8 text-center text-gray-500">{{ __('No spreadsheet yet. Create one for a year above.') }}</p>
+                    <div class="px-6 py-12 text-center">
+                        <p class="text-gray-500">{{ __('No spreadsheet yet.') }}</p>
+                        <button type="button" x-data x-on:click="$dispatch('open-modal', 'new-spreadsheet')" class="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1">
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" /></svg>
+                            {{ __('New spreadsheet') }}
+                        </button>
+                    </div>
                 @endforelse
             </div>
         </div>

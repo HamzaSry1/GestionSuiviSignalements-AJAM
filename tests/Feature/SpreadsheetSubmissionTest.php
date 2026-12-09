@@ -37,6 +37,25 @@ class SpreadsheetSubmissionTest extends TestCase
         Notification::assertNotSentTo($regular, SpreadsheetSubmittedNotification::class);
     }
 
+    public function test_the_snapshot_keeps_the_formatting_and_the_formatted_area(): void
+    {
+        $formatting = [
+            'merges' => [],
+            'classes' => [['row' => 2, 'col' => 2, 'className' => 'ht-table']],
+        ];
+        $sheet = Spreadsheet::factory()->create([
+            'cells' => [['Mois', null, null, null], [null, null, null, null], [null, null, null, null], [null, null, null, null]],
+            'formatting' => $formatting,
+        ]);
+
+        $this->actingAs($sheet->user)
+            ->postJson("/api/v1/spreadsheets/{$sheet->id}/submissions")
+            ->assertCreated()
+            ->assertJsonPath('data.formatting', $formatting)
+            ->assertJsonCount(3, 'data.cells')
+            ->assertJsonCount(3, 'data.cells.0');
+    }
+
     public function test_empty_sheets_cannot_be_submitted(): void
     {
         $sheet = Spreadsheet::factory()->create(['cells' => Spreadsheet::emptyGrid(3, 3)]);

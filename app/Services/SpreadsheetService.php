@@ -13,7 +13,10 @@ use Illuminate\Support\Collection;
  */
 class SpreadsheetService
 {
-    public function __construct(private readonly SpreadsheetRepositoryInterface $spreadsheets) {}
+    public function __construct(
+        private readonly SpreadsheetRepositoryInterface $spreadsheets,
+        private readonly SpreadsheetFormatting $formatting,
+    ) {}
 
     /** @return Collection<int, Spreadsheet> */
     public function listFor(User $user): Collection
@@ -35,13 +38,21 @@ class SpreadsheetService
         return $this->spreadsheets->findForUserAndYear($user, $year);
     }
 
-    /** @param array{title?:string, cells?:array} $attributes */
+    /** @param array{title?:string, cells?:array, formatting?:array|null} $attributes */
     public function update(Spreadsheet $spreadsheet, array $attributes): Spreadsheet
     {
         if (array_key_exists('cells', $attributes)) {
             $attributes['cells'] = $this->normalizeGrid($attributes['cells']);
 
             if ($attributes['cells'] !== $spreadsheet->cells) {
+                $attributes['edited_at'] = now();
+            }
+        }
+
+        if (array_key_exists('formatting', $attributes)) {
+            $attributes['formatting'] = $this->formatting->normalize($attributes['formatting']);
+
+            if ($attributes['formatting'] !== $spreadsheet->formatting) {
                 $attributes['edited_at'] = now();
             }
         }

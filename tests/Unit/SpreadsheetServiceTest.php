@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Contracts\SpreadsheetRepositoryInterface;
 use App\Models\Spreadsheet;
 use App\Models\User;
+use App\Services\SpreadsheetFormatting;
 use App\Services\SpreadsheetService;
 use Mockery;
 use Tests\TestCase;
@@ -29,7 +30,7 @@ class SpreadsheetServiceTest extends TestCase
                 && count($attrs['cells'][0]) === Spreadsheet::DEFAULT_COLS;
         }))->andReturn(new Spreadsheet);
 
-        (new SpreadsheetService($repo))->createForYear($user, 2026);
+        (new SpreadsheetService($repo, new SpreadsheetFormatting))->createForYear($user, 2026);
     }
 
     public function test_update_normalizes_the_grid(): void
@@ -40,7 +41,7 @@ class SpreadsheetServiceTest extends TestCase
             fn (array $attrs) => $attrs['cells'] === [['a', null], [null, 3]] && isset($attrs['edited_at'])
         ))->andReturn($sheet);
 
-        (new SpreadsheetService($repo))->update($sheet, [
+        (new SpreadsheetService($repo, new SpreadsheetFormatting))->update($sheet, [
             'cells' => [3 => ['a', ''], 7 => [5 => '', 9 => 3]],
         ]);
     }
