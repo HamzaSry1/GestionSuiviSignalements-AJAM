@@ -6,7 +6,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Period of the report statistics: a spreadsheet year and/or a range of reception dates.
+ * Year of the report statistics (all years when empty).
  */
 class ReportFilterRequest extends FormRequest
 {
@@ -25,20 +25,11 @@ class ReportFilterRequest extends FormRequest
     {
         return [
             'year' => ['nullable', 'integer', 'between:2000,2100'],
-            'from' => ['nullable', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ];
     }
 
-    /**
-     * @return array{year: ?int, from: ?string, to: ?string}
-     */
-    public function filters(): array
+    public function year(): ?int
     {
-        return [
-            'year' => $this->integer('year') ?: null,
-            'from' => $this->validated('from'),
-            'to' => $this->validated('to'),
-        ];
+        return $this->integer('year') ?: null;
     }
 }

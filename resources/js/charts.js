@@ -1,43 +1,13 @@
 // Charts of the report statistics page, drawn in SVG/HTML without a library.
-// Each [data-chart] element holds its data as JSON; the user picks the chart
-// type per chart and a colour palette for the whole page, both remembered in
-// localStorage.
+// Each [data-chart] element holds its data as JSON and its chart type in
+// data-type; the colours come from data-palette on the [data-chart-palette]
+// element. Both are set in the report settings (Paramétrage).
 
-export const PALETTES = {
-    institutional: ['#1f5135', '#2563eb', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4f46e5', '#0d9488', '#a16207', '#64748b', '#be123c', '#15803d', '#9333ea'],
-    vivid: ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac', '#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b'],
-    accessible: ['#0072b2', '#e69f00', '#009e73', '#d55e00', '#cc79a7', '#56b4e9', '#f0e442', '#000000', '#999999', '#882255', '#44aa99', '#117733', '#332288', '#aa4499', '#ddcc77', '#88ccee'],
-    pastel: ['#8dd3c7', '#bebada', '#fb8072', '#80b1d3', '#fdb462', '#b3de69', '#fccde5', '#bc80bd', '#ccebc5', '#ffed6f', '#a6cee3', '#fdbf6f', '#cab2d6', '#b2df8a', '#fb9a99', '#d9d9d9'],
-    earth: ['#7f2704', '#d94801', '#fd8d3c', '#8c510a', '#bf812d', '#dfc27d', '#543005', '#b35806', '#e08214', '#fdb863', '#c51b7d', '#de77ae', '#7b3294', '#a63603', '#f16913', '#fdae6b'],
-    greens: ['#0b2e1c', '#1f5135', '#357f55', '#56a978', '#83c99e', '#b7e2c6', '#14402a', '#2a6a46', '#439566', '#6bbb8b', '#9dd6b2', '#cfeddb', '#0f3d26', '#4a8d62', '#a3cfb3', '#e1f4e8'],
-};
-
-export const CHART_TYPES = {
-    share: ['pie', 'donut', 'bar', 'hbar'],
-    grouped: ['grouped', 'stacked', 'hstacked', 'line'],
-};
-
-const STORAGE = 'reports.charts';
 const decimal = document.documentElement.lang === 'fr' ? ',' : '.';
 // Wrapped in left-to-right isolates so "12,5 %" keeps its order in Arabic pages.
 const percent = (value, total) => `⁦${(total ? (value / total) * 100 : 0).toFixed(1).replace('.', decimal)} %⁩`;
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-function loadSettings() {
-    try {
-        return JSON.parse(localStorage.getItem(STORAGE)) ?? {};
-    } catch {
-        return {};
-    }
-}
-
-function saveSettings(settings) {
-    try {
-        localStorage.setItem(STORAGE, JSON.stringify(settings));
-    } catch {
-        // Private browsing: choices simply last for this page.
-    }
-}
 
 /** A "nice" axis maximum and step for values up to max. */
 function axis(max) {
@@ -56,16 +26,8 @@ function legend(entries) {
 
 // ------------------------------------------------------------------ share charts (one value per item)
 
-function shareTable(items, total) {
-    return `<ul class="w-full min-w-0 space-y-1.5 text-sm">${items
-        .map((i) => `<li class="flex items-center gap-2"><span class="h-3 w-3 shrink-0 rounded-sm" style="background:${i.color}"></span>
-            <span class="min-w-0 flex-1 truncate text-gray-700" title="${escape(i.label)}">${escape(i.label)}</span>
-            <span class="tabular-nums text-gray-900">${i.value}</span><span class="w-16 text-end tabular-nums text-gray-500">${percent(i.value, total)}</span></li>`)
-        .join('')}</ul>`;
-}
-
 function pie(items, total, donut) {
-    const size = 220, r = size / 2, inner = donut ? r * 0.58 : 0;
+    const size = 260, r = size / 2, inner = donut ? r * 0.58 : 0;
     const at = (angle, dist) => [r + dist * Math.cos(angle), r + dist * Math.sin(angle)].map((n) => n.toFixed(2)).join(' ');
     let start = -Math.PI / 2, slices = '', labels = '';
     for (const item of items) {
@@ -88,8 +50,8 @@ function pie(items, total, donut) {
         slices += `<circle cx="${r}" cy="${r}" r="${inner}" fill="#fff"/><text x="${r}" y="${r - 6}" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">${total}</text>`;
     }
 
-    return `<div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start print:flex-col print:items-center">
-        <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="shrink-0">${slices}${labels}</svg>${shareTable(items, total)}</div>`;
+    return `<div class="flex flex-col items-center gap-4">
+        <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="shrink-0">${slices}${labels}</svg>${legend(items)}</div>`;
 }
 
 function columns(items, total) {
@@ -216,54 +178,18 @@ function renderGrouped(data, type, colors, t) {
 // ------------------------------------------------------------------ page wiring
 
 export function initCharts(root = document) {
-    const charts = [...root.querySelectorAll('[data-chart]')];
-    if (!charts.length) return;
-
-    const settings = loadSettings();
     const t = JSON.parse(root.querySelector('[data-chart-messages]')?.textContent ?? '{}');
-    const paletteSelect = root.querySelector('[data-chart-palette]');
-    const palette = () => PALETTES[settings.palette] ?? PALETTES.institutional;
+    const colors = JSON.parse(root.querySelector('[data-chart-palette]')?.dataset.chartPalette ?? '["#1f5135"]');
 
-    const draw = (el) => {
-        const kind = el.dataset.chart;
-        const select = el.querySelector('[data-chart-type]');
-        const type = CHART_TYPES[kind].includes(select.value) ? select.value : CHART_TYPES[kind][0];
+    root.querySelectorAll('[data-swatch]').forEach((swatch) => {
+        swatch.style.background = colors[Number(swatch.dataset.swatch) % colors.length];
+    });
+
+    for (const el of root.querySelectorAll('[data-chart]')) {
         const data = JSON.parse(el.querySelector('script[type="application/json"]').textContent);
-        el.querySelector('[data-chart-canvas]').innerHTML = (kind === 'share' ? renderShare : renderGrouped)(data, type, palette(), t);
-    };
-
-    // Colour the swatches of the tables next to the charts.
-    const paintSwatches = () => {
-        root.querySelectorAll('[data-swatch]').forEach((swatch) => {
-            swatch.style.background = palette()[Number(swatch.dataset.swatch) % palette().length];
-        });
-        root.querySelectorAll('[data-palette-preview]').forEach((preview) => {
-            preview.innerHTML = palette().slice(0, 8).map((c) => `<span class="h-4 w-2.5 first:rounded-s last:rounded-e" style="background:${c}"></span>`).join('');
-        });
-    };
-
-    for (const el of charts) {
-        const select = el.querySelector('[data-chart-type]');
-        const saved = settings.types?.[el.id];
-        if (saved && CHART_TYPES[el.dataset.chart].includes(saved)) select.value = saved;
-        select.addEventListener('change', () => {
-            settings.types = { ...settings.types, [el.id]: select.value };
-            saveSettings(settings);
-            draw(el);
-        });
-        draw(el);
+        const render = el.dataset.chart === 'share' ? renderShare : renderGrouped;
+        el.querySelector('[data-chart-canvas]').innerHTML = render(data, el.dataset.type, colors, t);
     }
-
-    if (paletteSelect) {
-        if (PALETTES[settings.palette]) paletteSelect.value = settings.palette;
-        paletteSelect.addEventListener('change', () => {
-            settings.palette = paletteSelect.value;
-            saveSettings(settings);
-            paintSwatches();
-            charts.forEach(draw);
-        });
-    }
-    paintSwatches();
 }
 
 initCharts();

@@ -33,17 +33,17 @@ class ReportStatisticsService
      *     }>
      * }
      */
-    public function report(?int $year = null, ?string $from = null, ?string $to = null): array
+    public function report(?int $year = null): array
     {
         // SELECT s.organization_unit_id, COUNT(*) FROM reports ... GROUP BY s.organization_unit_id
-        $reportsPerUnit = $this->currentReports($year, $from, $to)
+        $reportsPerUnit = $this->currentReports($year)
             ->selectRaw('spreadsheet_submissions.organization_unit_id as unit_id, count(*) as total')
             ->groupBy('spreadsheet_submissions.organization_unit_id')
             ->toBase()
             ->get();
 
         // SELECT s.organization_unit_id, o.label, COUNT(*) FROM reports ... GROUP BY s.organization_unit_id, o.label
-        $outcomesPerUnit = $this->currentReports($year, $from, $to)
+        $outcomesPerUnit = $this->currentReports($year)
             ->leftJoin('report_outcomes', 'report_outcomes.id', '=', 'reports.report_outcome_id')
             ->selectRaw('spreadsheet_submissions.organization_unit_id as unit_id, report_outcomes.label as outcome, count(*) as total')
             ->groupBy('spreadsheet_submissions.organization_unit_id', 'report_outcomes.label')
@@ -92,18 +92,15 @@ class ReportStatisticsService
     }
 
     /**
-     * Reports of the latest submission of each spreadsheet, joined to their submission,
-     * limited to a spreadsheet year and a range of reception dates (Y-m-d) when given.
+     * Reports of the latest submission of each spreadsheet, joined to their submission.
      *
      * @return Builder<Report>
      */
-    private function currentReports(?int $year, ?string $from, ?string $to): Builder
+    private function currentReports(?int $year): Builder
     {
         return Report::query()
             ->current()
             ->join('spreadsheet_submissions', 'spreadsheet_submissions.id', '=', 'reports.spreadsheet_submission_id')
-            ->when($year, fn (Builder $query) => $query->where('spreadsheet_submissions.year', $year))
-            ->when($from, fn (Builder $query) => $query->whereDate('reports.received_on', '>=', $from))
-            ->when($to, fn (Builder $query) => $query->whereDate('reports.received_on', '<=', $to));
+            ->when($year, fn (Builder $query) => $query->where('spreadsheet_submissions.year', $year));
     }
 }

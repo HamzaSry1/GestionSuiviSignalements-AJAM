@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\OrganizationUnit;
 use App\Models\Report;
 use App\Models\ReportOutcome;
+use App\Models\ReportSetting;
 use App\Models\Spreadsheet;
 use App\Models\SpreadsheetSubmission;
 use App\Models\User;
@@ -103,9 +104,6 @@ class ReportStatisticsTest extends TestCase
         $this->assertSame(4, $courts['total']);
         $this->assertSame(['حفظ الشكاية' => 2, 'تعميق البحث' => 1, 'Non renseigné' => 1], $courts['outcomes']);
 
-        $this->assertSame(0, app(ReportStatisticsService::class)->report(null, '2100-01-01')['total']);
-        $this->assertSame($report['total'], app(ReportStatisticsService::class)->report(null, null, '2100-01-01')['total'] + Report::query()->current()->whereNull('received_on')->count());
-
         $courtsIn2025 = app(ReportStatisticsService::class)->report(2025)['groups']['regional_court'];
         $this->assertSame(3, $courtsIn2025['total']);
         $this->assertEquals(['حفظ الشكاية' => 2, 'Non renseigné' => 1], $courtsIn2025['units']->firstWhere('unit.id', $court->id)['outcomes']);
@@ -126,11 +124,52 @@ class ReportStatisticsTest extends TestCase
             ->assertSeeText('Période : Année 2025');
     }
 
-    public function test_period_must_be_valid(): void
+    public function test_page_applies_the_report_settings(): void
     {
+        ReportSetting::factory()->create([
+            'palette' => 'pastel',
+            'title' => 'Bilan annuel des signalements',
+            'sections' => [...ReportSetting::defaults()['sections'], 'kpis' => false],
+            'chart_types' => [...ReportSetting::defaults()['chart_types'], 'share-chamber' => 'donut'],
+        ]);
+
         $this->actingAs(User::factory()->admin()->create())
-            ->get('/admin/reports?from=2025-12-31&to=2025-01-01')
-            ->assertSessionHasErrors('to');
+            ->get('/admin/reports')
+            ->assertOk()
+            ->assertSee('Bilan annuel des signalements')
+            ->assertSee('data-chart="share" data-type="donut"', false)
+            ->assertSee(e(json_encode(ReportSetting::PALETTES['pastel'])), false)
+            ->assertSee('gap-4 print:hidden', false);
+    }
+
+    public function test_admin_saves_the_report_settings(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get('/admin/settings')->assertOk()->assertSee('Paramétrage');
+
+        $this->actingAs($admin)->put('/admin/settings', [
+            'palette' => 'earth',
+            'title' => 'Titre du PDF',
+            'description' => 'Texte imprimé',
+            'sections' => ['share-chamber', 'outcomes-chamber'],
+            'chart_types' => ['share-chamber' => 'hbar', 'share-regional_court' => 'pie', 'outcomes-chamber' => 'line', 'outcomes-regional_court' => 'stacked'],
+        ])->assertRedirect('/admin/settings');
+
+        $settings = ReportSetting::query()->sole();
+        $this->assertSame('earth', $settings->palette);
+        $this->assertSame('Titre du PDF', $settings->title);
+        $this->assertTrue($settings->exports('share-chamber'));
+        $this->assertFalse($settings->exports('kpis'));
+        $this->assertSame('line', $settings->chartType('outcomes-chamber'));
+        $this->assertSame($admin->id, $settings->updated_by);
+
+        $this->actingAs($admin)->put('/admin/settings', [
+            'palette' => 'rainbow',
+            'chart_types' => ['share-chamber' => 'radar'],
+        ])->assertSessionHasErrors(['palette', 'chart_types.share-chamber', 'chart_types.outcomes-chamber']);
+
+        $this->actingAs(User::factory()->create())->get('/admin/settings')->assertForbidden();
     }
 
     /**

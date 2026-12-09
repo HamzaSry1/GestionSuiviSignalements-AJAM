@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReportSettingController;
 use App\Http\Controllers\Admin\StatisticsController;
 use App\Http\Controllers\Admin\SubmissionController;
 use App\Http\Controllers\Admin\UserController;
@@ -27,6 +28,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', StatisticsController::class)->name('dashboard');
         Route::get('/reports', ReportController::class)->name('reports');
+        Route::get('/settings', [ReportSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [ReportSettingController::class, 'update'])->name('settings.update');
         Route::get('/submissions', [SubmissionController::class, 'index'])->name('submissions.index');
         Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
