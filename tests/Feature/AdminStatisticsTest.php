@@ -26,6 +26,21 @@ class AdminStatisticsTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())->get('/dashboard')->assertSee(route('admin.dashboard'));
     }
 
+    public function test_admins_land_on_a_welcome_page_with_quick_access(): void
+    {
+        $admin = User::factory()->admin()->create(['name' => 'Hamza']);
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Bonjour, Hamza')
+            ->assertSee('Accès rapide')
+            ->assertSee(route('admin.reports'))
+            ->assertSee(route('admin.settings.edit'))
+            ->assertDontSee('Nouveau tableau');
+
+        $this->actingAs(User::factory()->create())->get('/dashboard')->assertDontSee('Accès rapide');
+    }
+
     public function test_is_admin_cannot_be_mass_assigned_from_the_profile_form(): void
     {
         $user = User::factory()->create();

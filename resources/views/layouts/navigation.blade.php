@@ -12,21 +12,26 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                <div class="hidden space-x-6 sm:-my-px sm:ms-8 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'spreadsheets.*')">
+                        <x-nav-icon name="home" class="h-5 w-5 me-1.5" />
                         {{ __('Dashboard') }}
                     </x-nav-link>
                     @can('access-admin')
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
+                            <x-nav-icon name="admin" class="h-5 w-5 me-1.5" />
                             {{ __('Administration') }}
                         </x-nav-link>
                         <x-nav-link :href="route('admin.reports')" :active="request()->routeIs('admin.reports')">
+                            <x-nav-icon name="statistics" class="h-5 w-5 me-1.5" />
                             {{ __('Statistics') }}
                         </x-nav-link>
                         <x-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
+                            <x-nav-icon name="settings" class="h-5 w-5 me-1.5" />
                             {{ __('Settings') }}
                         </x-nav-link>
                         <x-nav-link :href="route('admin.submissions.index')" :active="request()->routeIs('admin.submissions.*')">
+                            <x-nav-icon name="submissions" class="h-5 w-5 me-1.5" />
                             {{ __('Submissions') }}
                             @if ($unread = Auth::user()->unreadNotifications()->count())
                                 <span class="ms-2 inline-flex min-w-5 justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white"
@@ -34,6 +39,7 @@
                             @endif
                         </x-nav-link>
                         <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                            <x-nav-icon name="users" class="h-5 w-5 me-1.5" />
                             {{ __('Users') }}
                         </x-nav-link>
                     @endcan
@@ -92,23 +98,23 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'spreadsheets.*')">
-                {{ __('Dashboard') }}
+                <span class="inline-flex items-center gap-2"><x-nav-icon name="home" />{{ __('Dashboard') }}</span>
             </x-responsive-nav-link>
             @can('access-admin')
                 <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                    {{ __('Administration') }}
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="admin" />{{ __('Administration') }}</span>
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.reports')" :active="request()->routeIs('admin.reports')">
-                    {{ __('Statistics') }}
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="statistics" />{{ __('Statistics') }}</span>
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
-                    {{ __('Settings') }}
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="settings" />{{ __('Settings') }}</span>
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.submissions.index')" :active="request()->routeIs('admin.submissions.*')">
-                    {{ __('Submissions') }} @if ($unread = Auth::user()->unreadNotifications()->count()) ({{ $unread }}) @endif
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="submissions" />{{ __('Submissions') }} @if ($unread = Auth::user()->unreadNotifications()->count()) ({{ $unread }}) @endif</span>
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                    {{ __('Users') }}
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="users" />{{ __('Users') }}</span>
                 </x-responsive-nav-link>
             @endcan
             <x-language-switcher class="px-4 pt-2" />

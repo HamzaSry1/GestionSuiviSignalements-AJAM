@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSpreadsheetRequest;
 use App\Http\Requests\UpdateSpreadsheetRequest;
+use App\Models\Report;
 use App\Models\Spreadsheet;
+use App\Models\SpreadsheetSubmission;
+use App\Models\User;
 use App\Services\SpreadsheetService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,8 +24,22 @@ class SpreadsheetPageController extends Controller
     /**
      * The user's dashboard: their spreadsheets, one per year.
      */
+    /**
+     * The user's spreadsheets; administrators get a welcome page with quick access to their sections instead.
+     */
     public function index(Request $request): View
     {
+        $user = $request->user();
+        if ($user->can('access-admin')) {
+            return view('admin.home', [
+                'user' => $user,
+                'unread' => $user->unreadNotifications()->count(),
+                'submissions' => SpreadsheetSubmission::query()->count(),
+                'users' => User::query()->count(),
+                'reports' => Report::query()->current()->count(),
+            ]);
+        }
+
         $spreadsheets = $this->service->listFor($request->user());
 
         return view('spreadsheets.index', [
