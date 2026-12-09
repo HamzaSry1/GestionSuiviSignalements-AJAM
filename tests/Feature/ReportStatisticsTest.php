@@ -119,7 +119,7 @@ class ReportStatisticsTest extends TestCase
             ->assertOk()
             ->assertSee('Chambre 3')
             ->assertSee('حفظ الشكاية')
-            ->assertSee('data-chart="grouped"', false)
+            ->assertSee('data-chart="grouped" data-type="totals"', false)
             ->assertSee('Exporter en PDF')
             ->assertSeeText('Période : Année 2025');
     }
@@ -150,6 +150,7 @@ class ReportStatisticsTest extends TestCase
 
         $this->actingAs($admin)->put('/admin/settings', [
             'palette' => 'earth',
+            'outcome_color' => '#1D4ED8',
             'title' => 'Titre du PDF',
             'description' => 'Texte imprimé',
             'sections' => ['share-chamber', 'outcomes-chamber'],
@@ -158,6 +159,7 @@ class ReportStatisticsTest extends TestCase
 
         $settings = ReportSetting::query()->sole();
         $this->assertSame('earth', $settings->palette);
+        $this->assertSame('#1d4ed8', $settings->outcome_color);
         $this->assertSame('Titre du PDF', $settings->title);
         $this->assertTrue($settings->exports('share-chamber'));
         $this->assertFalse($settings->exports('kpis'));
@@ -167,7 +169,7 @@ class ReportStatisticsTest extends TestCase
         $this->actingAs($admin)->put('/admin/settings', [
             'palette' => 'rainbow',
             'chart_types' => ['share-chamber' => 'radar'],
-        ])->assertSessionHasErrors(['palette', 'chart_types.share-chamber', 'chart_types.outcomes-chamber']);
+        ])->assertSessionHasErrors(['palette', 'outcome_color', 'chart_types.share-chamber', 'chart_types.outcomes-chamber']);
 
         $this->actingAs(User::factory()->create())->get('/admin/settings')->assertForbidden();
     }

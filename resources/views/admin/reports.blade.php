@@ -58,7 +58,7 @@
         </div>
     </x-slot>
 
-    <script type="application/json" data-chart-messages>@json(['empty' => __('No report submitted yet.')])</script>
+    <script type="application/json" data-chart-messages>@json(['empty' => __('No report submitted yet.'), 'total' => __('Total')])</script>
 
     <div class="py-10 print:py-4" data-chart-palette="{{ json_encode($settings->colors()) }}">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8 print:space-y-5">
@@ -174,6 +174,8 @@
 
                         <x-charts.chart :id="$section" kind="grouped" :type="$settings->chartType($section)"
                             :data="[
+                                'title' => $group['type']->value === 'chamber' ? __('Outcomes of the complaints received by the chambers') : __('Outcomes of the complaints received by the regional courts of accounts'),
+                                'color' => $settings->outcome_color,
                                 'series' => array_map(fn (string $outcome): array => ['key' => $outcome, 'label' => $outcome], $outcomes),
                                 'groups' => $rows->map(fn (array $row): array => ['label' => $row['unit']->name, 'values' => (object) $row['outcomes']])->all(),
                             ]" />

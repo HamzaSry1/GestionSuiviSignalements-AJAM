@@ -22,7 +22,7 @@
         ];
         $typeLabels = [
             'pie' => __('Pie chart'), 'donut' => __('Donut chart'), 'bar' => __('Column chart'), 'hbar' => __('Horizontal bars'),
-            'grouped' => __('Grouped columns'), 'stacked' => __('Stacked columns'), 'hstacked' => __('Stacked horizontal bars'), 'line' => __('Line chart'),
+            'totals' => __('Totals by outcome, with data table'), 'grouped' => __('Grouped columns'), 'stacked' => __('Stacked columns'), 'hstacked' => __('Stacked horizontal bars'), 'line' => __('Line chart'),
         ];
         $exported = old('sections', array_keys(array_filter($settings->sections ?? [])));
         $palette = old('palette', $settings->palette);
@@ -76,6 +76,13 @@
                     @endforeach
                 </div>
                 <x-input-error :messages="$errors->get('palette')" />
+
+                <div class="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
+                    <label for="outcome_color" class="text-sm font-medium text-gray-800">{{ __('Colour of the outcome totals charts') }}</label>
+                    <input id="outcome_color" type="color" name="outcome_color" value="{{ old('outcome_color', $settings->outcome_color ?? '#9b1c1c') }}"
+                           class="h-9 w-14 cursor-pointer rounded border border-gray-300 bg-white p-1">
+                    <x-input-error :messages="$errors->get('outcome_color')" />
+                </div>
             </section>
 
             {{-- What goes into the PDF, and the chart of each block. --}}

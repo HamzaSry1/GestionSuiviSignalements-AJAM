@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property string $palette
+ * @property string $outcome_color Colour of the columns of the outcome totals charts.
  * @property string|null $title
  * @property string|null $description
  * @property array<string, bool> $sections
@@ -35,7 +36,7 @@ class ReportSetting extends Model
     /** Chart types offered for each kind of chart; the first one is the default. */
     public const CHART_TYPES = [
         'share' => ['pie', 'donut', 'bar', 'hbar'],
-        'grouped' => ['grouped', 'stacked', 'hstacked', 'line'],
+        'grouped' => ['totals', 'grouped', 'stacked', 'hstacked', 'line'],
     ];
 
     /** Colour palettes of the charts. */
@@ -48,7 +49,7 @@ class ReportSetting extends Model
         'greens' => ['#0b2e1c', '#1f5135', '#357f55', '#56a978', '#83c99e', '#b7e2c6', '#14402a', '#2a6a46', '#439566', '#6bbb8b', '#9dd6b2', '#cfeddb', '#0f3d26', '#4a8d62', '#a3cfb3', '#e1f4e8'],
     ];
 
-    protected $fillable = ['palette', 'title', 'description', 'sections', 'chart_types', 'updated_by'];
+    protected $fillable = ['palette', 'outcome_color', 'title', 'description', 'sections', 'chart_types', 'updated_by'];
 
     /**
      * @return array<string, string>
@@ -70,7 +71,7 @@ class ReportSetting extends Model
     }
 
     /**
-     * @return array{palette: string, title: null, description: null, sections: array<string, bool>, chart_types: array<string, string>}
+     * @return array{palette: string, outcome_color: string, title: null, description: null, sections: array<string, bool>, chart_types: array<string, string>}
      */
     public static function defaults(): array
     {
@@ -78,6 +79,7 @@ class ReportSetting extends Model
 
         return [
             'palette' => 'institutional',
+            'outcome_color' => '#9b1c1c',
             'title' => null,
             'description' => null,
             'sections' => array_map(fn (): bool => true, self::SECTIONS),

@@ -165,10 +165,47 @@ function lines(groups, series) {
     return `<div class="overflow-x-auto" dir="ltr"><svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" class="max-w-none">${svg}</svg></div>`;
 }
 
+/**
+ * One column per outcome with its total over all units, highest first, in a
+ * single colour, with the categories and the values in a data table below
+ * the bars (like an Excel "column chart with data table").
+ */
+function totals(groups, series, color, data, t) {
+    const items = series
+        .map((s) => ({ label: s.label, value: groups.reduce((sum, g) => sum + (g.values[s.key] ?? 0), 0) }))
+        .sort((a, b) => b.value - a.value);
+    const { step, top } = axis(Math.max(...items.map((i) => i.value)));
+    const left = 78, top0 = 48, plot = 280, labelH = 78, rowH = 30;
+    const slot = Math.max(78, Math.min(130, Math.floor(1060 / items.length)));
+    const width = left + items.length * slot + 8, height = top0 + plot + labelH + rowH + 8;
+    const barW = Math.min(44, slot * 0.42), y = (v) => top0 + plot - (v / top) * plot, bottom = top0 + plot;
+    const cell = (x, yy, w, h, html, style = '') => `<foreignObject x="${x}" y="${yy}" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" dir="auto" style="height:${h}px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.25;color:#374151;padding:2px 4px;box-sizing:border-box;${style}">${html}</div></foreignObject>`;
+
+    let svg = data.title ? `<text x="${width / 2}" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#111827" direction="rtl" unicode-bidi="plaintext">${escape(data.title)}</text>` : '';
+    for (let tick = 0; tick <= top; tick += step) {
+        svg += `<line x1="${left}" x2="${width - 8}" y1="${y(tick)}" y2="${y(tick)}" stroke="${tick ? '#e5e7eb' : '#9ca3af'}"/><text x="${left - 10}" y="${y(tick)}" text-anchor="end" dominant-baseline="central" font-size="11" fill="#4b5563">${tick}</text>`;
+    }
+    // Data table: a frame, one column per outcome, and the "Total" row.
+    svg += `<rect x="${left}" y="${bottom}" width="${width - 8 - left}" height="${labelH + rowH}" fill="none" stroke="#d1d5db"/>
+        <line x1="8" x2="${width - 8}" y1="${bottom + labelH}" y2="${bottom + labelH}" stroke="#d1d5db"/>
+        <rect x="8" y="${bottom + labelH}" width="${left - 8}" height="${rowH}" fill="none" stroke="#d1d5db"/>
+        ${cell(8, bottom + labelH, left - 8, rowH, `<span style="display:inline-block;width:9px;height:9px;background:${color};margin-inline-end:5px"></span>${escape(t.total ?? 'Total')}`, 'font-size:12px;justify-content:flex-start')}`;
+    items.forEach((item, n) => {
+        const x = left + n * slot;
+        if (n) svg += `<line x1="${x}" x2="${x}" y1="${bottom}" y2="${bottom + labelH + rowH}" stroke="#d1d5db"/>`;
+        svg += `<rect x="${x + (slot - barW) / 2}" y="${y(item.value)}" width="${barW}" height="${(item.value / top) * plot}" fill="${color}"><title>${escape(item.label)} : ${item.value}</title></rect>`;
+        svg += cell(x, bottom, slot, labelH, escape(item.label));
+        svg += cell(x, bottom + labelH, slot, rowH, item.value, 'font-size:12px;font-weight:600;color:#111827');
+    });
+
+    return `<div class="overflow-x-auto" dir="ltr"><svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" class="max-w-none mx-auto">${svg}</svg></div>`;
+}
+
 function renderGrouped(data, type, colors, t) {
     const series = data.series.map((s, n) => ({ ...s, color: colors[n % colors.length] }));
     const groups = data.groups.filter((g) => series.some((s) => g.values[s.key]));
     if (!groups.length || !series.length) return `<p class="py-8 text-center text-sm text-gray-500">${escape(t.empty)}</p>`;
+    if (type === 'totals') return totals(groups, series, data.color ?? '#9b1c1c', data, t);
 
     const chart = { grouped: () => bars(groups, series, false), stacked: () => bars(groups, series, true), hstacked: () => horizontalStacked(groups, series), line: () => lines(groups, series) }[type]();
 

@@ -24,6 +24,7 @@ class UpdateReportSettingRequest extends FormRequest
     {
         $rules = [
             'palette' => ['required', Rule::in(array_keys(ReportSetting::PALETTES))],
+            'outcome_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'title' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
             'sections' => ['nullable', 'array'],
@@ -38,7 +39,7 @@ class UpdateReportSettingRequest extends FormRequest
     }
 
     /**
-     * @return array{palette: string, title: ?string, description: ?string, sections: array<string, bool>, chart_types: array<string, string>}
+     * @return array{palette: string, outcome_color: string, title: ?string, description: ?string, sections: array<string, bool>, chart_types: array<string, string>}
      */
     public function settings(): array
     {
@@ -46,6 +47,7 @@ class UpdateReportSettingRequest extends FormRequest
 
         return [
             'palette' => $this->validated('palette'),
+            'outcome_color' => strtolower($this->validated('outcome_color')),
             'title' => $this->validated('title'),
             'description' => $this->validated('description'),
             'sections' => array_map(fn (string $section): bool => in_array($section, $exported, true), array_combine(array_keys(ReportSetting::SECTIONS), array_keys(ReportSetting::SECTIONS))),
