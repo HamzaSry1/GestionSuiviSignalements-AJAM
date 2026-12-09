@@ -5,8 +5,9 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
                         <x-application-logo class="block h-12 w-12" />
+                        <span class="hidden xl:block max-w-56 text-sm font-semibold leading-tight text-gray-800">{{ __(config('app.name')) }}</span>
                     </a>
                 </div>
 

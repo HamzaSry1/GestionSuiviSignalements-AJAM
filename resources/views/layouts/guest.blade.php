@@ -10,9 +10,11 @@
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
             <div>
                 <a href="{{ route('login') }}">
-                    <x-application-logo class="w-24 h-24" />
+                    <x-application-logo class="w-24 h-24 mx-auto" />
                 </a>
             </div>
+
+            <h1 class="mt-4 text-center text-xl font-semibold text-gray-800">{{ __(config('app.name')) }}</h1>
 
             <x-language-switcher class="mt-4" />
 

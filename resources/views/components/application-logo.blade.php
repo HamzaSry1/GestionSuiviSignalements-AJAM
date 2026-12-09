@@ -1,1 +1,1 @@
-<img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}" {{ $attributes->merge(['class' => 'object-contain']) }}>
+<img src="{{ asset('images/logo.png') }}" alt="{{ __(config('app.name')) }}" {{ $attributes->merge(['class' => 'object-contain']) }}>

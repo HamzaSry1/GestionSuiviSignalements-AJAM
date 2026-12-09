@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
-<title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+<title>{{ isset($title) ? $title.' · ' : '' }}{{ __(config('app.name')) }}</title>
 @include('partials.favicons')
 
 <!-- Fonts: Figtree for Latin text, Cairo for Arabic -->
