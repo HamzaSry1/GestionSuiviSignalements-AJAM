@@ -30,6 +30,9 @@ class UpdateReportSettingRequest extends FormRequest
             'sections' => ['nullable', 'array'],
             'sections.*' => [Rule::in(array_keys(ReportSetting::SECTIONS))],
             'chart_types' => ['required', 'array'],
+            'chart_titles' => ['nullable', 'array'],
+            'chart_titles.*.fr' => ['nullable', 'string', 'max:255'],
+            'chart_titles.*.ar' => ['nullable', 'string', 'max:255'],
         ];
         foreach (array_filter(ReportSetting::SECTIONS) as $section => $kind) {
             $rules["chart_types.$section"] = ['required', Rule::in(ReportSetting::CHART_TYPES[$kind])];
@@ -39,7 +42,7 @@ class UpdateReportSettingRequest extends FormRequest
     }
 
     /**
-     * @return array{palette: string, outcome_color: string, title: ?string, description: ?string, sections: array<string, bool>, chart_types: array<string, string>}
+     * @return array{palette: string, outcome_color: string, title: ?string, description: ?string, sections: array<string, bool>, chart_types: array<string, string>, chart_titles: array<string, array{fr: ?string, ar: ?string}>}
      */
     public function settings(): array
     {
@@ -52,6 +55,13 @@ class UpdateReportSettingRequest extends FormRequest
             'description' => $this->validated('description'),
             'sections' => array_map(fn (string $section): bool => in_array($section, $exported, true), array_combine(array_keys(ReportSetting::SECTIONS), array_keys(ReportSetting::SECTIONS))),
             'chart_types' => array_intersect_key($this->validated('chart_types'), array_filter(ReportSetting::SECTIONS)),
+            'chart_titles' => array_map(
+                fn (string $section): array => [
+                    'fr' => $this->validated("chart_titles.$section.fr"),
+                    'ar' => $this->validated("chart_titles.$section.ar"),
+                ],
+                array_combine(array_keys(ReportSetting::CHART_TITLES), array_keys(ReportSetting::CHART_TITLES)),
+            ),
         ];
     }
 }

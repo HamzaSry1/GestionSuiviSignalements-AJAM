@@ -89,7 +89,10 @@ function renderShare(data, type, colors, t) {
     const total = items.reduce((sum, i) => sum + i.value, 0);
     if (!total) return `<p class="py-8 text-center text-sm text-gray-500">${escape(t.empty)}</p>`;
 
-    return { pie: () => pie(items, total, false), donut: () => pie(items, total, true), bar: () => columns(items, total), hbar: () => rows(items, total) }[type]();
+    const chart = { pie: () => pie(items, total, false), donut: () => pie(items, total, true), bar: () => columns(items, total), hbar: () => rows(items, total) }[type]();
+    const title = data.title ? `<h4 class="mb-4 text-center text-base font-bold text-gray-900" dir="auto">${escape(data.title)}</h4>` : '';
+
+    return title + chart;
 }
 
 // ------------------------------------------------------------------ grouped charts (groups × series)

@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $description
  * @property array<string, bool> $sections
  * @property array<string, string> $chart_types
+ * @property array<string, array<string, string|null>>|null $chart_titles Custom chart titles per block and locale.
  * @property int|null $updated_by
  */
 class ReportSetting extends Model
@@ -49,7 +50,7 @@ class ReportSetting extends Model
         'greens' => ['#0b2e1c', '#1f5135', '#357f55', '#56a978', '#83c99e', '#b7e2c6', '#14402a', '#2a6a46', '#439566', '#6bbb8b', '#9dd6b2', '#cfeddb', '#0f3d26', '#4a8d62', '#a3cfb3', '#e1f4e8'],
     ];
 
-    protected $fillable = ['palette', 'outcome_color', 'title', 'description', 'sections', 'chart_types', 'updated_by'];
+    protected $fillable = ['palette', 'outcome_color', 'title', 'description', 'sections', 'chart_types', 'chart_titles', 'updated_by'];
 
     /**
      * @return array<string, string>
@@ -59,6 +60,7 @@ class ReportSetting extends Model
         return [
             'sections' => 'array',
             'chart_types' => 'array',
+            'chart_titles' => 'array',
         ];
     }
 
@@ -108,6 +110,22 @@ class ReportSetting extends Model
     public function colors(): array
     {
         return self::PALETTES[$this->palette] ?? self::PALETTES['institutional'];
+    }
+
+    /** Default chart title of each block, as a translation key. */
+    public const CHART_TITLES = [
+        'share-chamber' => 'Breakdown of the complaints received by the chambers',
+        'share-regional_court' => 'Breakdown of the complaints received by the regional courts of accounts',
+        'outcomes-chamber' => 'Outcomes of the complaints received by the chambers',
+        'outcomes-regional_court' => 'Outcomes of the complaints received by the regional courts of accounts',
+    ];
+
+    /** Title shown above the chart of a block: the custom one for the locale, else the default. */
+    public function chartTitle(string $section, ?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+
+        return $this->chart_titles[$section][$locale] ?? __(self::CHART_TITLES[$section], [], $locale);
     }
 
     /** @return BelongsTo<User, $this> */

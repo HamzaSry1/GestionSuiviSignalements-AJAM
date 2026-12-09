@@ -151,6 +151,7 @@ class ReportStatisticsTest extends TestCase
         $this->actingAs($admin)->put('/admin/settings', [
             'palette' => 'earth',
             'outcome_color' => '#1D4ED8',
+            'chart_titles' => ['share-chamber' => ['fr' => 'Signalements par chambre', 'ar' => 'الشكايات حسب الغرف']],
             'title' => 'Titre du PDF',
             'description' => 'Texte imprimé',
             'sections' => ['share-chamber', 'outcomes-chamber'],
@@ -160,6 +161,9 @@ class ReportStatisticsTest extends TestCase
         $settings = ReportSetting::query()->sole();
         $this->assertSame('earth', $settings->palette);
         $this->assertSame('#1d4ed8', $settings->outcome_color);
+        $this->assertSame('Signalements par chambre', $settings->chartTitle('share-chamber', 'fr'));
+        $this->assertSame('الشكايات حسب الغرف', $settings->chartTitle('share-chamber', 'ar'));
+        $this->assertSame('Répartition des signalements reçus par les cours régionales des comptes', $settings->chartTitle('share-regional_court', 'fr'));
         $this->assertSame('Titre du PDF', $settings->title);
         $this->assertTrue($settings->exports('share-chamber'));
         $this->assertFalse($settings->exports('kpis'));

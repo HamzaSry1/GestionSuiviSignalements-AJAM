@@ -115,7 +115,7 @@
                             </tfoot>
                         </table>
                         <x-charts.chart :id="$section" kind="share" :type="$settings->chartType($section)"
-                            :data="['items' => $units->map(fn (array $row): array => ['label' => $row['unit']->name, 'value' => $row['reports']])->all()]" />
+                            :data="['title' => $settings->chartTitle($section), 'items' => $units->map(fn (array $row): array => ['label' => $row['unit']->name, 'value' => $row['reports']])->all()]" />
                     </div>
                 </article>
             @endforeach
@@ -174,7 +174,7 @@
 
                         <x-charts.chart :id="$section" kind="grouped" :type="$settings->chartType($section)"
                             :data="[
-                                'title' => $group['type']->value === 'chamber' ? __('Outcomes of the complaints received by the chambers') : __('Outcomes of the complaints received by the regional courts of accounts'),
+                                'title' => $settings->chartTitle($section),
                                 'color' => $settings->outcome_color,
                                 'series' => array_map(fn (string $outcome): array => ['key' => $outcome, 'label' => $outcome], $outcomes),
                                 'groups' => $rows->map(fn (array $row): array => ['label' => $row['unit']->name, 'values' => (object) $row['outcomes']])->all(),

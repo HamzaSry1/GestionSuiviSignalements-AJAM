@@ -110,6 +110,19 @@
                                     </select>
                                 </label>
                             @endif
+                            @isset(\App\Models\ReportSetting::CHART_TITLES[$section])
+                                <div class="grid w-full gap-3 sm:grid-cols-2 ps-7">
+                                    @foreach (['fr' => __('Chart title (French)'), 'ar' => __('Chart title (Arabic)')] as $locale => $label)
+                                        <label class="block text-xs text-gray-500">
+                                            {{ $label }}
+                                            <input type="text" name="chart_titles[{{ $section }}][{{ $locale }}]" maxlength="255" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}"
+                                                   value="{{ old("chart_titles.$section.$locale", $settings->chart_titles[$section][$locale] ?? '') }}"
+                                                   placeholder="{{ __(\App\Models\ReportSetting::CHART_TITLES[$section], [], $locale) }}"
+                                                   class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-green-600 focus:ring-green-600">
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @endisset
                         </li>
                     @endforeach
                 </ul>
