@@ -3,10 +3,18 @@
 namespace App\Providers;
 
 use App\Contracts\SpreadsheetRepositoryInterface;
+use App\Enums\MonitoringEntryType;
 use App\Models\User;
 use App\Repositories\EloquentSpreadsheetRepository;
+use App\Services\MonitoringRecorder;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Lockout;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -32,7 +40,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One recorder per request: it buffers the monitoring entries until the response is sent.
+        $this->app->scoped(MonitoringRecorder::class);
     }
 
     /**
@@ -51,6 +60,29 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn (): Password => Password::min(10)->letters()->mixedCase()->numbers());
 
         $this->configureRateLimiting();
+        $this->configureMonitoring();
+    }
+
+    /**
+     * Feeds the monitoring module: slow SQL queries and sign-in events, written once the response is sent.
+     */
+    private function configureMonitoring(): void
+    {
+        $recorder = fn (): MonitoringRecorder => $this->app->make(MonitoringRecorder::class);
+
+        DB::listen(fn (QueryExecuted $query) => $recorder()->query($query));
+
+        Event::listen(fn (Login $event) => $recorder()->authentication(
+            MonitoringEntryType::Login, $event->user->email ?? null, $event->user->getAuthIdentifier(), request()->ip(),
+        ));
+        Event::listen(fn (Failed $event) => $recorder()->authentication(
+            MonitoringEntryType::FailedLogin, $event->credentials['email'] ?? null, null, request()->ip(),
+        ));
+        Event::listen(fn (Lockout $event) => $recorder()->authentication(
+            MonitoringEntryType::Lockout, $event->request->input('email'), null, $event->request->ip(),
+        ));
+
+        $this->app->terminating(fn () => $recorder()->terminate());
     }
 
     /**

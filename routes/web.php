@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReportSettingController;
 use App\Http\Controllers\Admin\StatisticsController;
@@ -34,6 +35,9 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
         Route::put('/settings', [ReportSettingController::class, 'update'])->name('settings.update');
         Route::get('/submissions', [SubmissionController::class, 'index'])->name('submissions.index');
         Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
+        Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
+        Route::put('/monitoring/settings', [MonitoringController::class, 'update'])->name('monitoring.settings');
+        Route::delete('/monitoring/entries', [MonitoringController::class, 'destroy'])->name('monitoring.clear');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::patch('/users/{user}/approve', [UserController::class, 'approve'])->name('users.approve');

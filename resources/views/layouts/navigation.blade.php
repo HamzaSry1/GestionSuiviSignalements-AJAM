@@ -12,36 +12,46 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-6 sm:-my-px sm:ms-8 sm:flex">
+                {{--
+                    Liens principaux. Pour les administrateurs, les rubriques sont regroupées en deux menus
+                    déroulants (« Statistiques » et « Administration ») afin que la barre reste lisible.
+                --}}
+                @can('access-admin')
+                    @php
+                        $unread = Auth::user()->unreadNotifications()->count();
+                        $pendingUsers = \App\Models\User::query()->whereNull('approved_at')->where('is_admin', false)->count();
+                    @endphp
+                @endcan
+                <div class="hidden gap-7 sm:-my-px sm:ms-8 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'spreadsheets.*')">
                         <x-nav-icon name="home" class="h-5 w-5 me-1.5" />
                         {{ __('Dashboard') }}
                     </x-nav-link>
                     @can('access-admin')
-                        <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                            <x-nav-icon name="admin" class="h-5 w-5 me-1.5" />
-                            {{ __('Administration') }}
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.reports')" :active="request()->routeIs('admin.reports')">
-                            <x-nav-icon name="statistics" class="h-5 w-5 me-1.5" />
-                            {{ __('Statistics') }}
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
-                            <x-nav-icon name="settings" class="h-5 w-5 me-1.5" />
-                            {{ __('Settings') }}
-                        </x-nav-link>
                         <x-nav-link :href="route('admin.submissions.index')" :active="request()->routeIs('admin.submissions.*')">
                             <x-nav-icon name="submissions" class="h-5 w-5 me-1.5" />
                             {{ __('Submissions') }}
-                            @if ($unread = Auth::user()->unreadNotifications()->count())
+                            @if ($unread)
                                 <span class="ms-2 inline-flex min-w-5 justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white"
                                       title="{{ __('New submissions: :count', ['count' => $unread]) }}">{{ $unread }}</span>
                             @endif
                         </x-nav-link>
-                        <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                            <x-nav-icon name="users" class="h-5 w-5 me-1.5" />
-                            {{ __('Users') }}
-                        </x-nav-link>
+
+                        <x-nav-dropdown :label="__('Statistics')" icon="statistics" :active="request()->routeIs('admin.reports*', 'admin.settings.*')">
+                            <x-nav-dropdown-item :href="route('admin.reports')" icon="statistics" :active="request()->routeIs('admin.reports*')"
+                                                 :title="__('Statistics')" :description="__('Breakdown of the reports and of their proposed outcome, exportable to PDF.')" />
+                            <x-nav-dropdown-item :href="route('admin.settings.edit')" icon="settings" :active="request()->routeIs('admin.settings.*')"
+                                                 :title="__('Settings')" :description="__('Colours, heading, content and charts of the PDF export.')" />
+                        </x-nav-dropdown>
+
+                        <x-nav-dropdown :label="__('Administration')" icon="admin" :badge="$pendingUsers" :active="request()->routeIs('admin.dashboard', 'admin.users.*', 'admin.monitoring*')">
+                            <x-nav-dropdown-item :href="route('admin.dashboard')" icon="admin" :active="request()->routeIs('admin.dashboard')"
+                                                 :title="__('Overview')" :description="__('Overview of the spreadsheets submitted by each chamber and regional court.')" />
+                            <x-nav-dropdown-item :href="route('admin.users.index')" icon="users" :active="request()->routeIs('admin.users.*')" :badge="$pendingUsers"
+                                                 :title="__('Users')" :description="__('Accounts, their chamber or regional court, and administrator rights.')" />
+                            <x-nav-dropdown-item :href="route('admin.monitoring')" icon="monitoring" :active="request()->routeIs('admin.monitoring*')"
+                                                 :title="__('Monitoring')" :description="__('Activity, performance, errors, security and health of the server.')" />
+                        </x-nav-dropdown>
                     @endcan
                 </div>
             </div>
@@ -101,20 +111,26 @@
                 <span class="inline-flex items-center gap-2"><x-nav-icon name="home" />{{ __('Dashboard') }}</span>
             </x-responsive-nav-link>
             @can('access-admin')
-                <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                    <span class="inline-flex items-center gap-2"><x-nav-icon name="admin" />{{ __('Administration') }}</span>
+                {{-- Sur mobile, mêmes rubriques que sur grand écran, rangées sous les mêmes intitulés de groupe. --}}
+                <x-responsive-nav-link :href="route('admin.submissions.index')" :active="request()->routeIs('admin.submissions.*')">
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="submissions" />{{ __('Submissions') }} @if ($unread) ({{ $unread }}) @endif</span>
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.reports')" :active="request()->routeIs('admin.reports')">
+                <p class="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-gray-400">{{ __('Statistics') }}</p>
+                <x-responsive-nav-link :href="route('admin.reports')" :active="request()->routeIs('admin.reports*')">
                     <span class="inline-flex items-center gap-2"><x-nav-icon name="statistics" />{{ __('Statistics') }}</span>
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
                     <span class="inline-flex items-center gap-2"><x-nav-icon name="settings" />{{ __('Settings') }}</span>
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.submissions.index')" :active="request()->routeIs('admin.submissions.*')">
-                    <span class="inline-flex items-center gap-2"><x-nav-icon name="submissions" />{{ __('Submissions') }} @if ($unread = Auth::user()->unreadNotifications()->count()) ({{ $unread }}) @endif</span>
+                <p class="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-gray-400">{{ __('Administration') }}</p>
+                <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="admin" />{{ __('Overview') }}</span>
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                    <span class="inline-flex items-center gap-2"><x-nav-icon name="users" />{{ __('Users') }}</span>
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="users" />{{ __('Users') }} @if ($pendingUsers) ({{ $pendingUsers }}) @endif</span>
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.monitoring')" :active="request()->routeIs('admin.monitoring*')">
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="monitoring" />{{ __('Monitoring') }}</span>
                 </x-responsive-nav-link>
             @endcan
             <x-language-switcher class="px-4 pt-2" />
