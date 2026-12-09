@@ -25,7 +25,7 @@
                 {{ $slot }}
             </main>
 
-            <x-credits />
+            {{-- Gestion et suivi des signalements, developed by Hamza SRAIDI. --}}
         </div>
         <x-confirm-dialog />
     </body>

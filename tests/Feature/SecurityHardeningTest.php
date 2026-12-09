@@ -64,7 +64,7 @@ class SecurityHardeningTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertHeaderMissing('X-Powered-By')
-            ->assertSee('Hamza SRAIDI');
+            ->assertDontSeeText('Hamza SRAIDI');
 
         $this->assertStringContainsString("frame-ancestors 'none'", $this->get('/login')->headers->get('Content-Security-Policy'));
     }

@@ -20,7 +20,7 @@
                 {{ $slot }}
             </div>
 
-            <x-credits class="mt-6" />
+            {{-- Gestion et suivi des signalements, developed by Hamza SRAIDI. --}}
         </div>
     </body>
 </html>
