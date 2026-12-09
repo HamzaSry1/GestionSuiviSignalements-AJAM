@@ -17,6 +17,14 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_login_screen_shows_the_contact_address_instead_of_the_password_reset_link(): void
+    {
+        $this->get('/login')
+            ->assertSee('mailto:info@courdescomptes.ma', false)
+            ->assertSeeText('Si vous avez des problèmes, veuillez nous contacter :')
+            ->assertDontSee(route('password.request'));
+    }
+
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();
