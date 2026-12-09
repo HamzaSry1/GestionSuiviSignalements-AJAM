@@ -15,9 +15,6 @@
                 <form method="POST" action="{{ route('spreadsheets.store') }}" class="bg-gray-50/60 px-6 py-4 sm:rounded-t-lg">
                     @csrf
                     <div class="flex flex-wrap items-center gap-3">
-                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-50 text-green-700 ring-1 ring-inset ring-green-600/20" aria-hidden="true">
-                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" /></svg>
-                        </span>
                         <input id="year" name="year" type="number" min="1900" max="2100" required
                                value="{{ old('year', $suggestedYear) }}"
                                aria-label="{{ __('Year') }}" title="{{ __('Year') }}"
@@ -30,8 +27,8 @@
                             {{ __('Create') }}
                         </button>
                     </div>
-                    <x-input-error :messages="$errors->get('year')" class="mt-2 ms-12" />
-                    <x-input-error :messages="$errors->get('title')" class="mt-2 ms-12" />
+                    <x-input-error :messages="$errors->get('year')" class="mt-2" />
+                    <x-input-error :messages="$errors->get('title')" class="mt-2" />
                 </form>
 
                 @forelse ($spreadsheets as $spreadsheet)
