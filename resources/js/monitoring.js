@@ -53,6 +53,7 @@ export default (options) => ({
             });
             if (response.ok) {
                 this.$refs.panels.innerHTML = await response.text();
+                window.stackTables?.(this.$refs.panels);
                 this.refreshedAt = this.$refs.panels.firstElementChild?.dataset.refreshedAt ?? this.refreshedAt;
             }
         } finally {

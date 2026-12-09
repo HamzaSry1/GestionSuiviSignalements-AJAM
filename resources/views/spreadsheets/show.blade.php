@@ -45,7 +45,7 @@
     </x-slot>
 
     <div class="py-6">
-        <div class="max-w-full mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
             <div class="rounded-xl bg-white shadow-sm ring-1 ring-gray-100">
                 <x-spreadsheet-toolbar class="relative z-20" />
                 <div class="relative z-0 isolate p-2">

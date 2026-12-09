@@ -10,13 +10,13 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             @if (session('status'))
                 <div class="rounded-md bg-green-50 px-4 py-3 text-sm text-green-800" role="status">{{ session('status') }}</div>
             @endif
 
-            <div class="bg-white shadow-sm sm:rounded-lg divide-y">
-                <form method="POST" action="{{ route('spreadsheets.store') }}" class="bg-gray-50/60 px-6 py-4 sm:rounded-t-lg">
+            <div class="bg-white shadow-sm rounded-lg divide-y">
+                <form method="POST" action="{{ route('spreadsheets.store') }}" class="bg-gray-50/60 px-4 py-4 sm:px-6 rounded-t-lg">
                     @csrf
                     <div class="flex flex-wrap items-center gap-3">
                         <input id="year" name="year" type="number" min="1900" max="2100" required
@@ -36,7 +36,7 @@
                 </form>
 
                 @forelse ($spreadsheets as $spreadsheet)
-                    <div x-data="{ editing: false }" class="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+                    <div x-data="{ editing: false }" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 sm:px-6">
                         <div class="flex items-center gap-4 min-w-0">
                             <span class="font-semibold text-gray-900 tabular-nums">{{ $spreadsheet->year }}</span>
 
@@ -53,7 +53,7 @@
                             </form>
                         </div>
 
-                        <div class="flex items-center gap-3 text-sm">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                             @if ($spreadsheet->latestSubmission === null)
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ __('Draft, not submitted') }}</span>
                             @elseif ($spreadsheet->hasUnsubmittedChanges())

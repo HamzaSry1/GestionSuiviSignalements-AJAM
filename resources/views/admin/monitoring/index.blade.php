@@ -46,7 +46,7 @@
     </x-slot>
 
     <div class="py-8" x-data="monitoring({ seconds: {{ $settings->refresh_seconds }}, refreshedAt: @js(now()->format('H:i:s')), controls: {{ $errors->any() ? 'true' : 'false' }} })">
-        <div class="max-w-7xl mx-auto space-y-6 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 space-y-6 sm:px-6 lg:px-8">
             @if (session('status') === 'monitoring-settings-saved')
                 <div class="rounded-lg bg-green-50 p-4 text-sm text-green-800 ring-1 ring-green-600/20">{{ __('Monitoring settings saved.') }}</div>
             @elseif (session('status') === 'monitoring-cleared')

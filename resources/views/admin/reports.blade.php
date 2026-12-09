@@ -65,7 +65,7 @@
     <script type="application/json" data-chart-messages>@json(['empty' => __('No report submitted yet.'), 'total' => __('Total')])</script>
 
     <div class="py-10 print:py-4" data-chart-palette="{{ json_encode($settings->colors()) }}">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8 print:space-y-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 print:space-y-5">
             <dl class="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-4 {{ $printClass('kpis') }}">
                 @foreach ($kpis as $kpi)
                     <div class="bg-white shadow-sm rounded-lg p-4 print:shadow-none print:ring-1 print:ring-gray-200">

@@ -14,9 +14,9 @@
     </x-slot>
 
     <div class="py-10">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white shadow-sm rounded-lg overflow-x-auto">
+                <table class="table-stack w-full text-sm">
                     <thead class="bg-gray-50 text-gray-500">
                         <tr>
                             <th class="px-6 py-3 text-start font-medium">{{ __('Year') }}</th>

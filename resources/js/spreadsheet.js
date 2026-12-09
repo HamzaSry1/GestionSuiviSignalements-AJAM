@@ -66,7 +66,9 @@ async function init(el) {
         layoutDirection: el.dataset.direction,
         rowHeaders: true,
         colHeaders: true,
-        height: readOnly ? 'calc(100vh - 220px)' : 'calc(100vh - 270px)',
+        // Hauteur de l'écran moins l'en-tête, avec un minimum pour rester utilisable sur téléphone
+        // (où l'en-tête et la barre d'outils, repliée sur plusieurs lignes, prennent plus de place).
+        height: readOnly ? 'max(360px, calc(100dvh - 220px))' : 'max(360px, calc(100dvh - 270px))',
         width: '100%',
         stretchH: 'none',
         cell: formatting.cell,

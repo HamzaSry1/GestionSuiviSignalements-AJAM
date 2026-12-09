@@ -87,7 +87,7 @@
                 <x-monitoring.bars :points="$performance['chart']" unit="ms" tone="amber" />
             </div>
             <div class="mt-6 grid gap-6 xl:grid-cols-2">
-                <div class="overflow-x-auto">
+                <div class="min-w-0 overflow-x-auto">
                     <h4 class="mb-2 text-sm font-medium text-gray-700">{{ __('Slowest pages') }}</h4>
                     <table class="w-full text-sm">
                         <thead class="text-xs text-gray-500">
@@ -107,7 +107,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="min-w-0 overflow-x-auto">
                     <h4 class="mb-2 text-sm font-medium text-gray-700">{{ __('Slow SQL queries') }}</h4>
                     <table class="w-full text-sm">
                         <thead class="text-xs text-gray-500">
@@ -145,7 +145,7 @@
                     <x-monitoring.stat :label="class_basename($class->label)" :value="$number($class->hits)" tone="warning" />
                 @endforeach
             </dl>
-            <ul class="mt-6 divide-y divide-gray-100">
+            <ul class="mt-6 divide-y divide-gray-100 [overflow-wrap:anywhere]">
                 @forelse ($errorsSection['latest'] as $error)
                     <li class="py-3">
                         <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -178,7 +178,7 @@
                 <x-monitoring.stat :label="__('Waiting for approval')" :value="$number($security['pending']->count())" :tone="$security['pending']->count() ? 'warning' : 'good'" />
             </dl>
             <div class="mt-6 grid gap-6 xl:grid-cols-3">
-                <div class="overflow-x-auto xl:col-span-2">
+                <div class="min-w-0 overflow-x-auto xl:col-span-2">
                     <h4 class="mb-2 text-sm font-medium text-gray-700">{{ __('Latest failed sign-ins') }}</h4>
                     <table class="w-full text-sm">
                         <tbody class="divide-y divide-gray-100">

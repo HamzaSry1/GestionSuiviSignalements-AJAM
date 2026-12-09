@@ -24,3 +24,59 @@
         height: auto !important;
     }
 }
+
+/*
+ * Tableaux « empilés » sur téléphone (classe table-stack) : en dessous de 640 px, chaque ligne devient
+ * une carte et chaque cellule affiche le titre de sa colonne (attribut data-label posé par
+ * resources/js/responsive-tables.js). Au-delà, le tableau reste un tableau classique.
+ */
+@media (max-width: 639.98px) {
+    .table-stack thead {
+        display: none;
+    }
+
+    .table-stack,
+    .table-stack tbody,
+    .table-stack tr,
+    .table-stack td,
+    .table-stack tbody th {
+        display: block;
+        width: 100%;
+    }
+
+    .table-stack tbody tr {
+        padding-block: 0.5rem;
+    }
+
+    .table-stack td {
+        display: flow-root;
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
+        text-align: end !important;
+        overflow-wrap: anywhere;
+    }
+
+    .table-stack td[data-label]::before {
+        content: attr(data-label);
+        float: inline-start;
+        max-width: 45%;
+        margin-inline-end: 1rem;
+        text-align: start;
+        font-weight: 500;
+        color: rgb(107 114 128);
+    }
+
+    .table-stack td[data-label='']::before {
+        content: none;
+    }
+
+    .table-stack td[colspan] {
+        display: block;
+        text-align: center !important;
+    }
+
+    .table-stack td > form,
+    .table-stack td > form select {
+        width: 100%;
+    }
+}

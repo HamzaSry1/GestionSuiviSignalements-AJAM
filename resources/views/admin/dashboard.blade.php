@@ -24,7 +24,7 @@
     @endphp
 
     <div class="py-10">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <dl class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
                 @foreach ($kpis as $kpi)
                     <div class="bg-white shadow-sm rounded-lg p-4">
@@ -52,7 +52,7 @@
 
                 <section class="bg-white shadow-sm rounded-lg p-6">
                     <h3 class="font-medium text-gray-900 mb-4">{{ __('Users who submitted the most spreadsheets') }}</h3>
-                    <table class="w-full text-sm">
+                    <table class="table-stack w-full text-sm">
                         <thead class="text-gray-500">
                             <tr>
                                 <th class="text-start font-medium pb-2">{{ __('Name') }}</th>
@@ -79,7 +79,7 @@
 
             <section class="bg-white shadow-sm rounded-lg p-6">
                 <h3 class="font-medium text-gray-900 mb-4">{{ __('By regional court and chamber') }}</h3>
-                <table class="w-full text-sm">
+                <table class="table-stack w-full text-sm">
                     <thead class="text-gray-500">
                         <tr>
                             <th class="text-start font-medium pb-2">{{ __('Unit') }}</th>
@@ -114,7 +114,7 @@
 
             <section class="bg-white shadow-sm rounded-lg p-6">
                 <h3 class="font-medium text-gray-900 mb-4">{{ __('Latest submissions') }}</h3>
-                <table class="w-full text-sm">
+                <table class="table-stack w-full text-sm">
                     <thead class="text-gray-500">
                         <tr>
                             <th class="text-start font-medium pb-2">{{ __('Year') }}</th>

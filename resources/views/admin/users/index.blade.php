@@ -27,13 +27,13 @@
     </x-slot>
 
     <div class="py-10">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
             @if (session('status'))
                 <div class="rounded-md bg-green-50 px-4 py-3 text-sm text-green-800" role="status">{{ session('status') }}</div>
             @endif
 
-            <div class="bg-white shadow-sm rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
+            <div class="bg-white shadow-sm rounded-lg overflow-x-auto">
+                <table class="table-stack w-full text-sm">
                     <thead class="bg-gray-50 text-gray-500">
                         <tr>
                             <th class="px-6 py-3 text-start font-medium">{{ __('Name') }}</th>
@@ -67,7 +67,7 @@
                                         <x-organization-unit-select name="organization_unit_id" :units="$units" :selected="$user->organization_unit_id"
                                                                     :placeholder="__('Not assigned')" required onchange="this.form.submit()"
                                                                     :aria-label="__('Regional court or chamber of :name', ['name' => $user->name])"
-                                                                    @class(['h-9 w-72 py-0 text-sm', 'border-amber-400 bg-amber-50' => ! $user->organization_unit_id]) />
+                                                                    @class(['h-9 w-full py-0 text-sm sm:w-72', 'border-amber-400 bg-amber-50' => ! $user->organization_unit_id]) />
                                         <noscript><x-secondary-button type="submit">{{ __('Save') }}</x-secondary-button></noscript>
                                     </form>
                                 </td>

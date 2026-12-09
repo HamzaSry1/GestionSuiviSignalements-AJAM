@@ -10,8 +10,8 @@
     ];
 @endphp
 
-<div {{ $attributes->merge(['class' => 'rounded-lg bg-gray-50 px-4 py-3 ring-1 ring-gray-100']) }}>
-    <dt class="text-xs font-medium text-gray-500">{{ $label }}</dt>
+<div {{ $attributes->merge(['class' => 'min-w-0 rounded-lg bg-gray-50 px-4 py-3 ring-1 ring-gray-100']) }}>
+    <dt class="text-xs font-medium text-gray-500 [overflow-wrap:anywhere]">{{ $label }}</dt>
     <dd class="mt-1 text-2xl font-semibold tabular-nums {{ $toneClasses[$tone] ?? $toneClasses['default'] }}">{{ $value }}</dd>
     @if ($hint)
         <dd class="mt-0.5 text-xs text-gray-400">{{ $hint }}</dd>

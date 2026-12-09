@@ -1,13 +1,24 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100 print:hidden">
+{{--
+    En-tête de toutes les pages connectées. La barre complète ne s'affiche que s'il y a la place :
+    à partir de 1280 px pour les administrateurs (quatre rubriques), de 640 px pour les autres.
+    En dessous, un bouton « menu » ouvre la navigation en liste. Le menu se referme avec Échap.
+--}}
+@php
+    $isAdmin = Auth::user()->can('access-admin');
+    // Classes écrites en entier pour que Tailwind les détecte à la compilation.
+    $desktopOnly = $isAdmin ? 'hidden xl:flex' : 'hidden sm:flex';
+    $mobileOnly = $isAdmin ? 'xl:hidden' : 'sm:hidden';
+@endphp
+<nav x-data="{ open: false }" x-on:keydown.escape.window="open = false" class="bg-white border-b border-gray-100 print:hidden">
     {{-- Menu de navigation principal --}}
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
+        <div class="flex justify-between gap-4 h-16">
+            <div class="flex min-w-0">
                 {{-- Logo --}}
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
                         <x-application-logo class="block h-12 w-12" />
-                        <span class="hidden 2xl:block max-w-56 text-sm font-semibold leading-tight text-gray-800">{{ __(config('app.name')) }}</span>
+                        <span @class(['max-w-56 text-sm font-semibold leading-tight text-gray-800', 'hidden sm:block' => ! $isAdmin, 'hidden md:block xl:hidden' => $isAdmin])>{{ __(config('app.name')) }}</span>
                     </a>
                 </div>
 
@@ -22,7 +33,7 @@
                         $pendingUsers = \App\Models\User::query()->whereNull('approved_at')->where('is_admin', false)->count();
                     @endphp
                 @endcan
-                <div class="hidden gap-7 sm:-my-px sm:ms-8 sm:flex">
+                <div class="{{ $desktopOnly }} -my-px ms-6 gap-5 2xl:ms-8 2xl:gap-7">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'spreadsheets.*')">
                         <x-nav-icon name="home" class="h-5 w-5 me-1.5" />
                         {{ __('Dashboard') }}
@@ -57,13 +68,13 @@
             </div>
 
             {{-- Menu du compte (profil, déconnexion) --}}
-            <div class="hidden sm:flex sm:items-center sm:ms-6 sm:gap-4">
+            <div class="{{ $desktopOnly }} shrink-0 items-center gap-3">
                 <x-language-switcher />
 
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+                            <div class="max-w-40 truncate">{{ Auth::user()->name }}</div>
 
                             <div class="ms-1">
                                 <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -93,8 +104,8 @@
             </div>
 
             {{-- Bouton du menu mobile --}}
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
+            <div class="-me-2 flex items-center {{ $mobileOnly }}">
+                <button @click="open = ! open" x-bind:aria-expanded="open" aria-label="{{ __('Menu') }}" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -105,7 +116,7 @@
     </div>
 
     {{-- Menu de navigation sur mobile --}}
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden {{ $mobileOnly }} max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-gray-100">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'spreadsheets.*')">
                 <span class="inline-flex items-center gap-2"><x-nav-icon name="home" />{{ __('Dashboard') }}</span>

@@ -8,6 +8,7 @@ import Alpine from 'alpinejs';
 import './confirm-dialog';
 import monitoring from './monitoring';
 import reportSettings from './report-settings';
+import { stackTables } from './responsive-tables';
 
 window.Alpine = Alpine;
 
@@ -18,3 +19,7 @@ Alpine.data('monitoring', monitoring);
 Alpine.data('reportSettings', reportSettings);
 
 Alpine.start();
+
+// Tableaux « empilés » sur téléphone (classe table-stack).
+stackTables();
+window.stackTables = stackTables;

@@ -17,8 +17,8 @@
     </x-slot>
 
     <div class="py-6">
-        <div class="max-w-full mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-2">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white shadow-sm rounded-lg p-2">
                 <x-spreadsheet-grid :url="route('api.v1.submissions.show', $submission)" readonly />
             </div>
         </div>

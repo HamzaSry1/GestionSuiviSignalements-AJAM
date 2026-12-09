@@ -70,11 +70,11 @@
         @csrf
         @method('PUT')
 
-        <div class="max-w-7xl mx-auto grid gap-6 sm:px-6 lg:grid-cols-12 lg:px-8">
-            {{-- Colonne de gauche : sommaire et aperçu en direct, qui restent visibles en faisant défiler. --}}
-            <aside class="lg:col-span-4 xl:col-span-3">
+        <div class="max-w-7xl mx-auto px-4 grid gap-6 sm:px-6 lg:grid-cols-12 lg:px-8">
+            {{-- Colonne de gauche : sommaire et aperçu en direct, qui restent visibles en faisant défiler. Sur téléphone et tablette, l'aperçu passe sous le formulaire et le sommaire est masqué. --}}
+            <aside class="order-last lg:order-none lg:col-span-4 xl:col-span-3">
                 <div class="space-y-4 lg:sticky lg:top-6">
-                    <nav class="rounded-xl bg-white p-2 text-sm shadow-sm ring-1 ring-gray-100" aria-label="{{ __('Sections') }}">
+                    <nav class="hidden rounded-xl bg-white p-2 text-sm shadow-sm ring-1 ring-gray-100 lg:block" aria-label="{{ __('Sections') }}">
                         @foreach (['heading' => __('PDF heading'), 'colours' => __('Colours'), 'content' => __('Content and charts')] as $anchor => $label)
                             <a href="#{{ $anchor }}" class="flex items-center justify-between rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-50 hover:text-gray-900">
                                 {{ $label }}
