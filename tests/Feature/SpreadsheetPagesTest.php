@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Spreadsheet;
+use App\Models\SpreadsheetSubmission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -89,6 +90,28 @@ class SpreadsheetPagesTest extends TestCase
 
         $this->delete("/spreadsheets/{$sheet->id}")->assertRedirect('/dashboard');
         $this->assertModelMissing($sheet);
+    }
+
+    /**
+     * Un tableau déjà soumis ne peut plus être supprimé : ses soumissions restent pour l'administrateur,
+     * et le bouton Supprimer n'est plus proposé.
+     */
+    public function test_owner_cannot_delete_a_submitted_sheet(): void
+    {
+        $sheet = Spreadsheet::factory()->create(['year' => 2025]);
+        $submission = SpreadsheetSubmission::factory()->create(['spreadsheet_id' => $sheet->id, 'user_id' => $sheet->user_id]);
+        $draft = Spreadsheet::factory()->for($sheet->user)->create(['year' => 2026]);
+        $this->actingAs($sheet->user);
+
+        $this->delete("/spreadsheets/{$sheet->id}")->assertForbidden();
+
+        $this->assertModelExists($sheet);
+        $this->assertModelExists($submission);
+
+        $this->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee(__('Delete the :year spreadsheet?', ['year' => 2025]))
+            ->assertSee(__('Delete the :year spreadsheet?', ['year' => 2026]));
     }
 
     public function test_users_cannot_rename_or_delete_someone_elses_sheet(): void

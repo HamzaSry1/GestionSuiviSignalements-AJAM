@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Spreadsheet;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 /**
  * Règles d'accès aux tableaux annuels : chacun ne voit et ne modifie que ses propres tableaux.
@@ -48,11 +49,20 @@ class SpreadsheetPolicy
     }
 
     /**
-     * Supprimer un tableau : seulement le sien.
+     * Supprimer un tableau : seulement le sien, et seulement tant qu'il n'a jamais été soumis.
+     *
+     * Une fois soumis, le tableau et ses versions appartiennent au suivi de l'administration :
+     * le supprimer effacerait aussi les soumissions et les signalements utilisés par les statistiques.
      */
-    public function delete(User $user, Spreadsheet $spreadsheet): bool
+    public function delete(User $user, Spreadsheet $spreadsheet): Response
     {
-        return $this->owns($user, $spreadsheet);
+        if (! $this->owns($user, $spreadsheet)) {
+            return Response::deny();
+        }
+
+        return $spreadsheet->submissions()->exists()
+            ? Response::deny(__('A submitted spreadsheet cannot be deleted.'))
+            : Response::allow();
     }
 
     /**

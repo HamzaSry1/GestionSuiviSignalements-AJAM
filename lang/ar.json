@@ -17,6 +17,7 @@
     "A new verification link has been sent to your email address.": "تم إرسال رابط تحقق جديد إلى بريدك الإلكتروني.",
     "A page is slow above :ms ms, a query above :query ms.": "تُعدّ الصفحة بطيئة إذا تجاوزت :ms مللي ثانية، والاستعلام إذا تجاوز :query مللي ثانية.",
     "A row may not have more than :max columns.": "لا يمكن أن يحتوي الصف على أكثر من :max عمودًا.",
+    "A submitted spreadsheet cannot be deleted.": "لا يمكن حذف جدول تم إرساله.",
     "Access refused (403)": "الوصول المرفوض (403)",
     "Account lockouts": "حظر الحسابات",
     "Account waiting for approval": "حساب في انتظار الموافقة",

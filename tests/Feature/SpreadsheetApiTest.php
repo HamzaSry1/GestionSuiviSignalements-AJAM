@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Spreadsheet;
+use App\Models\SpreadsheetSubmission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -165,5 +166,21 @@ class SpreadsheetApiTest extends TestCase
         $this->actingAs($sheet->user)->deleteJson("/api/v1/spreadsheets/{$sheet->id}")->assertNoContent();
 
         $this->assertModelMissing($sheet);
+    }
+
+    /**
+     * Par l'API non plus, un tableau déjà soumis ne peut pas être supprimé.
+     */
+    public function test_owner_cannot_delete_a_submitted_sheet_through_the_api(): void
+    {
+        $sheet = Spreadsheet::factory()->create();
+        SpreadsheetSubmission::factory()->create(['spreadsheet_id' => $sheet->id, 'user_id' => $sheet->user_id]);
+
+        $this->actingAs($sheet->user)->deleteJson("/api/v1/spreadsheets/{$sheet->id}")
+            ->assertForbidden()
+            ->assertJsonPath('message', __('A submitted spreadsheet cannot be deleted.'));
+
+        $this->assertModelExists($sheet);
+        $this->assertDatabaseCount('spreadsheet_submissions', 1);
     }
 }

@@ -66,12 +66,15 @@
                             <span class="text-gray-400">{{ __('Updated') }} {{ $spreadsheet->updated_at->diffForHumans() }}</span>
                             <a href="{{ route('spreadsheets.show', $spreadsheet->year) }}" class="text-gray-700 hover:text-gray-900">{{ __('Open') }}</a>
                             <button type="button" x-show="! editing" x-on:click="editing = true" class="text-gray-700 hover:text-gray-900">{{ __('Rename') }}</button>
+                            {{-- Un tableau déjà soumis ne peut plus être supprimé (voir SpreadsheetPolicy::delete). --}}
+                            @if ($spreadsheet->latestSubmission === null)
                             <form method="POST" action="{{ route('spreadsheets.destroy', $spreadsheet) }}"
                                   x-data x-on:submit.prevent="appConfirm({ title: @js(__('Delete the :year spreadsheet?', ['year' => $spreadsheet->year])), message: @js(__('The spreadsheet and its content will be deleted. This cannot be undone.')), confirmLabel: @js(__('Delete')) }).then((confirmed) => confirmed && $el.submit())">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-red-600 hover:text-red-800">{{ __('Delete') }}</button>
                             </form>
+                            @endif
                         </div>
                     </div>
                 @empty

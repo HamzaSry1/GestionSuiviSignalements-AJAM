@@ -17,6 +17,7 @@
     "A new verification link has been sent to your email address.": "Un nouveau lien de vérification a été envoyé à votre adresse e-mail.",
     "A page is slow above :ms ms, a query above :query ms.": "Une page est lente au-delà de :ms ms, une requête au-delà de :query ms.",
     "A row may not have more than :max columns.": "Une ligne ne peut pas avoir plus de :max colonnes.",
+    "A submitted spreadsheet cannot be deleted.": "Un tableau déjà soumis ne peut pas être supprimé.",
     "Access refused (403)": "Accès refusés (403)",
     "Account lockouts": "Blocages de compte",
     "Account waiting for approval": "Compte en attente de validation",
