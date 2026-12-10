@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
 /**
- * Page « Profil » : nom, adresse e-mail et suppression du compte (fournie par Laravel Breeze).
+ * Page « Profil » : nom et adresse e-mail (fournie par Laravel Breeze).
+ *
+ * Un utilisateur ne peut pas supprimer son compte : cela effacerait aussi les tableaux qu'il a
+ * soumis à l'administration. La désactivation d'un compte relève de l'administrateur (et du LDAP).
  *
  * @author Hamza SRAIDI
  */
@@ -40,26 +42,5 @@ class ProfileController extends Controller
         $request->user()->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
-    }
-
-    /**
-     * Supprime le compte après confirmation du mot de passe, puis ferme la session.
-     */
-    public function destroy(Request $request): RedirectResponse
-    {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
-        $user = $request->user();
-
-        Auth::logout();
-
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
     }
 }

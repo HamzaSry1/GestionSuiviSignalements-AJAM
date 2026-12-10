@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -62,6 +63,10 @@ class AppServiceProvider extends ServiceProvider
             URL::forceHttps();
             // En production, ne jamais montrer le détail des erreurs aux visiteurs, même si APP_DEBUG est resté activé.
             config(['app.debug' => false]);
+            // En production, toujours servir les fichiers compilés (npm run build), même si un fichier
+            // public/hot laissé par « npm run dev » traîne : sinon les pages chargeraient leurs scripts
+            // depuis un serveur de développement et la politique de sécurité serait assouplie.
+            Vite::useHotFile(storage_path('framework/vite.hot'));
         }
 
         Password::defaults(fn (): Password => Password::min(10)->letters()->mixedCase()->numbers());
