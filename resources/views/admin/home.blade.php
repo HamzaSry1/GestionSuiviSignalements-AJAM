@@ -12,7 +12,7 @@
             ['route' => 'admin.settings.edit', 'icon' => 'settings', 'title' => __('Settings'), 'text' => __('Colours, heading, content and charts of the PDF export.')],
             ['route' => 'admin.submissions.index', 'icon' => 'submissions', 'title' => __('Submissions'), 'text' => __('Spreadsheets sent by the users, version by version.'), 'figure' => $submissions, 'badge' => $unread],
             ['route' => 'admin.users.index', 'icon' => 'users', 'title' => __('Users'), 'text' => __('Accounts, their chamber or regional court, and administrator rights.'), 'figure' => $users],
-            ['route' => 'admin.monitoring', 'icon' => 'monitoring', 'title' => __('Monitoring'), 'text' => __('Activity, performance, errors, security and health of the server.')],
+            ['route' => 'admin.activity', 'icon' => 'activity', 'title' => __('User log'), 'text' => __('Sign-ins, sign-outs, spreadsheets created and submitted by each user.')],
         ];
     @endphp
 

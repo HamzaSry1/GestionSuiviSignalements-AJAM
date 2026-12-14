@@ -3,8 +3,10 @@
 namespace App\Repositories;
 
 use App\Contracts\SpreadsheetRepositoryInterface;
+use App\Enums\UserActivityAction;
 use App\Models\Spreadsheet;
 use App\Models\User;
+use App\Models\UserActivity;
 use Illuminate\Support\Collection;
 
 /**
@@ -39,11 +41,15 @@ class EloquentSpreadsheetRepository implements SpreadsheetRepositoryInterface
     }
 
     /**
-     * Crée un tableau rattaché à l'utilisateur.
+     * Crée un tableau rattaché à l'utilisateur, et note la création dans le journal des utilisateurs.
      */
     public function createForUser(User $user, array $attributes): Spreadsheet
     {
-        return $user->spreadsheets()->create($attributes);
+        $spreadsheet = $user->spreadsheets()->create($attributes);
+
+        UserActivity::record(UserActivityAction::SpreadsheetCreated, $user->id, $spreadsheet->title.' ('.$spreadsheet->year.')');
+
+        return $spreadsheet;
     }
 
     /**

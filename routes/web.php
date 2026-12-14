@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReportSettingController;
 use App\Http\Controllers\Admin\StatisticsController;
 use App\Http\Controllers\Admin\SubmissionController;
+use App\Http\Controllers\Admin\UserActivityController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ApprovalNoticeController;
 use App\Http\Controllers\LocaleController;
@@ -46,7 +46,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     });
 
     // Administration (/admin/...) : vue d'ensemble, statistiques et PDF, paramétrage, soumissions,
-    // monitoring et gestion des utilisateurs.
+    // gestion des utilisateurs et journal des utilisateurs.
     Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', StatisticsController::class)->name('dashboard');
         Route::get('/reports', [ReportController::class, 'index'])->name('reports');
@@ -55,9 +55,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
         Route::put('/settings', [ReportSettingController::class, 'update'])->name('settings.update');
         Route::get('/submissions', [SubmissionController::class, 'index'])->name('submissions.index');
         Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
-        Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
-        Route::put('/monitoring/settings', [MonitoringController::class, 'update'])->name('monitoring.settings');
-        Route::delete('/monitoring/entries', [MonitoringController::class, 'destroy'])->name('monitoring.clear');
+        Route::get('/activity', UserActivityController::class)->name('activity');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::patch('/users/{user}/approve', [UserController::class, 'approve'])->name('users.approve');

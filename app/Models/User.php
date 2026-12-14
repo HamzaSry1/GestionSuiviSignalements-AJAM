@@ -11,12 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
 
 /**
  * Compte utilisateur : un agent d'une chambre ou d'une cour régionale, ou un administrateur.
  *
- * - is_admin : donne accès à toute l'administration (statistiques, soumissions, utilisateurs, monitoring).
+ * - is_admin : donne accès à toute l'administration (statistiques, soumissions, utilisateurs, journal des utilisateurs).
  * - approved_at : date de validation par un administrateur ; tant qu'elle est vide, le compte attend.
  * - organization_unit_id : la chambre ou la cour à laquelle l'utilisateur est rattaché.
  * Le mot de passe et le jeton « se souvenir de moi » ne sont jamais renvoyés en JSON (#[Hidden]).
@@ -28,7 +27,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory, Notifiable;
 
     /**
      * La cour régionale ou la chambre pour laquelle travaille l'utilisateur.

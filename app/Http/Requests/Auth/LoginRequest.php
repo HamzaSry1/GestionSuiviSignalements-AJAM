@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
  * Formulaire de connexion : validation, vérification du mot de passe et protection contre la force brute.
  *
  * Après 5 essais ratés pour un même couple e-mail + adresse IP, la connexion est bloquée quelques
- * instants et l'événement Lockout est émis (il apparaît dans la section Sécurité du monitoring).
+ * instants et l'événement Lockout est émis.
  * Une seconde limite, par adresse IP seulement, est posée sur la route (throttle:login).
  *
  * @author Hamza SRAIDI

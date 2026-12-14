@@ -3,18 +3,10 @@
 namespace App\Providers;
 
 use App\Contracts\SpreadsheetRepositoryInterface;
-use App\Enums\MonitoringEntryType;
 use App\Models\User;
 use App\Repositories\EloquentSpreadsheetRepository;
-use App\Services\MonitoringRecorder;
-use Illuminate\Auth\Events\Failed;
-use Illuminate\Auth\Events\Lockout;
-use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -28,7 +20,7 @@ use Illuminate\Validation\Rules\Password;
  * - Liaisons interface => implémentation (inversion des dépendances).
  * - Droit « access-admin », réservé aux administrateurs.
  * - HTTPS forcé et erreurs détaillées masquées en production.
- * - Règles des mots de passe, limites de requêtes et branchement du module de monitoring.
+ * - Règles des mots de passe et limites de requêtes.
  *
  * @author Hamza SRAIDI
  */
@@ -48,8 +40,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Un enregistreur par requête : il garde les événements de monitoring en mémoire jusqu'à l'envoi de la réponse.
-        $this->app->scoped(MonitoringRecorder::class);
+        //
     }
 
     /**
@@ -72,30 +63,6 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn (): Password => Password::min(10)->letters()->mixedCase()->numbers());
 
         $this->configureRateLimiting();
-        $this->configureMonitoring();
-    }
-
-    /**
-     * Alimente le module de monitoring : requêtes SQL lentes et événements de connexion (réussie, échouée,
-     * compte bloqué). Tout est écrit en base en une fois, après l'envoi de la réponse.
-     */
-    private function configureMonitoring(): void
-    {
-        $recorder = fn (): MonitoringRecorder => $this->app->make(MonitoringRecorder::class);
-
-        DB::listen(fn (QueryExecuted $query) => $recorder()->query($query));
-
-        Event::listen(fn (Login $event) => $recorder()->authentication(
-            MonitoringEntryType::Login, $event->user->email ?? null, $event->user->getAuthIdentifier(), request()->ip(),
-        ));
-        Event::listen(fn (Failed $event) => $recorder()->authentication(
-            MonitoringEntryType::FailedLogin, $event->credentials['email'] ?? null, null, request()->ip(),
-        ));
-        Event::listen(fn (Lockout $event) => $recorder()->authentication(
-            MonitoringEntryType::Lockout, $event->request->input('email'), null, $event->request->ip(),
-        ));
-
-        $this->app->terminating(fn () => $recorder()->terminate());
     }
 
     /**

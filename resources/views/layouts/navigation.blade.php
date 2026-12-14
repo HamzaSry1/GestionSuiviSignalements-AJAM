@@ -55,13 +55,13 @@
                                                  :title="__('Settings')" :description="__('Colours, heading, content and charts of the PDF export.')" />
                         </x-nav-dropdown>
 
-                        <x-nav-dropdown :label="__('Administration')" icon="admin" :badge="$pendingUsers" :active="request()->routeIs('admin.dashboard', 'admin.users.*', 'admin.monitoring*')">
+                        <x-nav-dropdown :label="__('Administration')" icon="admin" :badge="$pendingUsers" :active="request()->routeIs('admin.dashboard', 'admin.users.*', 'admin.activity')">
                             <x-nav-dropdown-item :href="route('admin.dashboard')" icon="admin" :active="request()->routeIs('admin.dashboard')"
                                                  :title="__('Overview')" :description="__('Overview of the spreadsheets submitted by each chamber and regional court.')" />
                             <x-nav-dropdown-item :href="route('admin.users.index')" icon="users" :active="request()->routeIs('admin.users.*')" :badge="$pendingUsers"
                                                  :title="__('Users')" :description="__('Accounts, their chamber or regional court, and administrator rights.')" />
-                            <x-nav-dropdown-item :href="route('admin.monitoring')" icon="monitoring" :active="request()->routeIs('admin.monitoring*')"
-                                                 :title="__('Monitoring')" :description="__('Activity, performance, errors, security and health of the server.')" />
+                            <x-nav-dropdown-item :href="route('admin.activity')" icon="activity" :active="request()->routeIs('admin.activity')"
+                                                 :title="__('User log')" :description="__('Sign-ins, sign-outs, spreadsheets created and submitted by each user.')" />
                         </x-nav-dropdown>
                     @endcan
                 </div>
@@ -140,8 +140,8 @@
                 <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
                     <span class="inline-flex items-center gap-2"><x-nav-icon name="users" />{{ __('Users') }} @if ($pendingUsers) ({{ $pendingUsers }}) @endif</span>
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.monitoring')" :active="request()->routeIs('admin.monitoring*')">
-                    <span class="inline-flex items-center gap-2"><x-nav-icon name="monitoring" />{{ __('Monitoring') }}</span>
+                <x-responsive-nav-link :href="route('admin.activity')" :active="request()->routeIs('admin.activity')">
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="activity" />{{ __('User log') }}</span>
                 </x-responsive-nav-link>
             @endcan
             <x-language-switcher class="px-4 pt-2" />
