@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\EnsureUserIsApproved;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -34,8 +33,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [SetLocale::class, SecurityHeaders::class]);
         $middleware->api(append: [SetLocale::class, SecurityHeaders::class]);
         $middleware->throttleApi();
-        // « approved » : le compte doit avoir été validé par un administrateur.
-        $middleware->alias(['approved' => EnsureUserIsApproved::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Pour l'API, les erreurs sont renvoyées en JSON plutôt qu'en page HTML.

@@ -27,7 +27,7 @@ class AuthenticationTest extends TestCase
         $this->get('/login')
             ->assertSee('mailto:info@courdescomptes.ma', false)
             ->assertSeeText('Si vous avez des problèmes, veuillez nous contacter :')
-            ->assertDontSee(route('password.request'));
+            ->assertDontSee('forgot-password');
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void

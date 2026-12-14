@@ -11,16 +11,14 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Page « Utilisateurs » de l'administration : liste des comptes, validation des nouveaux comptes
- * et rattachement de chacun à une cour régionale ou à une chambre. Routes réservées aux administrateurs.
+ * Page « Utilisateurs » de l'administration : liste des comptes et rattachement de chacun à une cour régionale ou à une chambre. Routes réservées aux administrateurs.
  *
  * @author Hamza SRAIDI
  */
 class UserController extends Controller
 {
     /**
-     * Liste paginée des comptes (25 par page), avec filtres : par unité, sans unité, en attente de validation.
-     * Les comptes en attente sont affichés en premier pour être traités vite.
+     * Liste paginée des comptes (25 par page), avec filtres : par unité ou sans unité.
      */
     public function index(Request $request): View
     {
@@ -31,8 +29,6 @@ class UserController extends Controller
             ->withCount('spreadsheets')
             ->when($unitId, fn ($query) => $query->where('organization_unit_id', $unitId))
             ->when($request->boolean('unassigned'), fn ($query) => $query->whereNull('organization_unit_id'))
-            ->when($request->boolean('pending'), fn ($query) => $query->whereNull('approved_at')->where('is_admin', false))
-            ->orderByRaw('approved_at is null and is_admin = 0 desc')
             ->orderBy('name')
             ->paginate(25)
             ->withQueryString();
@@ -41,21 +37,8 @@ class UserController extends Controller
             'users' => $users,
             'units' => OrganizationUnit::query()->ordered()->get(),
             'unitId' => $unitId,
-            'pendingCount' => User::query()->whereNull('approved_at')->where('is_admin', false)->count(),
             'unassignedCount' => User::query()->where('is_admin', false)->whereNull('organization_unit_id')->count(),
         ]);
-    }
-
-    /**
-     * Valide un nouveau compte : il peut dès lors utiliser l'application avec l'unité qu'il a choisie.
-     */
-    public function approve(User $user): RedirectResponse
-    {
-        if (! $user->isApproved()) {
-            $user->forceFill(['approved_at' => now()])->save();
-        }
-
-        return back()->with('status', __(':name can now use the application.', ['name' => $user->name]));
     }
 
     /**

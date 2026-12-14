@@ -38,19 +38,6 @@ class OrganizationUnitTest extends TestCase
         $this->assertSame('الغرفة 2', $chamber->name);
     }
 
-    public function test_registration_requires_a_valid_unit(): void
-    {
-        $unit = OrganizationUnit::factory()->create();
-        $form = ['name' => 'Salma', 'email' => 'salma@example.com', 'password' => 'Secret-Pass1', 'password_confirmation' => 'Secret-Pass1'];
-
-        $this->post('/register', $form)->assertSessionHasErrors('organization_unit_id');
-        $this->post('/register', [...$form, 'organization_unit_id' => 999])->assertSessionHasErrors('organization_unit_id');
-        $this->assertGuest();
-
-        $this->post('/register', [...$form, 'organization_unit_id' => $unit->id])->assertRedirect('/dashboard');
-        $this->assertSame($unit->id, User::query()->where('email', 'salma@example.com')->sole()->organization_unit_id);
-    }
-
     public function test_admin_assigns_a_user_to_a_unit(): void
     {
         $admin = User::factory()->admin()->create();

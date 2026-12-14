@@ -55,7 +55,6 @@ class CreateUnitUsers extends Command
                     'password' => $password,
                     'organization_unit_id' => $unit->id,
                 ]);
-                $user->email_verified_at ??= now();
                 $user->save();
             }
 

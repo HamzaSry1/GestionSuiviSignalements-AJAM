@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 | @author Hamza SRAIDI
 */
 
-Route::middleware(['auth:sanctum', 'approved'])->group(function () {
+Route::middleware('auth:sanctum')->group(function () {
     // L'utilisateur connecté.
     Route::get('/user', fn (Request $request) => $request->user());
 

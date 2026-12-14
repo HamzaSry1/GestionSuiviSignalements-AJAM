@@ -30,7 +30,6 @@
                 @can('access-admin')
                     @php
                         $unread = Auth::user()->unreadNotifications()->count();
-                        $pendingUsers = \App\Models\User::query()->whereNull('approved_at')->where('is_admin', false)->count();
                     @endphp
                 @endcan
                 <div class="{{ $desktopOnly }} -my-px ms-6 gap-5 2xl:ms-8 2xl:gap-7">
@@ -55,10 +54,10 @@
                                                  :title="__('Settings')" :description="__('Colours, heading, content and charts of the PDF export.')" />
                         </x-nav-dropdown>
 
-                        <x-nav-dropdown :label="__('Administration')" icon="admin" :badge="$pendingUsers" :active="request()->routeIs('admin.dashboard', 'admin.users.*', 'admin.activity')">
+                        <x-nav-dropdown :label="__('Administration')" icon="admin" :active="request()->routeIs('admin.dashboard', 'admin.users.*', 'admin.activity')">
                             <x-nav-dropdown-item :href="route('admin.dashboard')" icon="admin" :active="request()->routeIs('admin.dashboard')"
                                                  :title="__('Overview')" :description="__('Overview of the spreadsheets submitted by each chamber and regional court.')" />
-                            <x-nav-dropdown-item :href="route('admin.users.index')" icon="users" :active="request()->routeIs('admin.users.*')" :badge="$pendingUsers"
+                            <x-nav-dropdown-item :href="route('admin.users.index')" icon="users" :active="request()->routeIs('admin.users.*')"
                                                  :title="__('Users')" :description="__('Accounts, their chamber or regional court, and administrator rights.')" />
                             <x-nav-dropdown-item :href="route('admin.activity')" icon="activity" :active="request()->routeIs('admin.activity')"
                                                  :title="__('User log')" :description="__('Sign-ins, sign-outs, spreadsheets created and submitted by each user.')" />
@@ -138,7 +137,7 @@
                     <span class="inline-flex items-center gap-2"><x-nav-icon name="admin" />{{ __('Overview') }}</span>
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                    <span class="inline-flex items-center gap-2"><x-nav-icon name="users" />{{ __('Users') }} @if ($pendingUsers) ({{ $pendingUsers }}) @endif</span>
+                    <span class="inline-flex items-center gap-2"><x-nav-icon name="users" />{{ __('Users') }}</span>
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.activity')" :active="request()->routeIs('admin.activity')">
                     <span class="inline-flex items-center gap-2"><x-nav-icon name="activity" />{{ __('User log') }}</span>

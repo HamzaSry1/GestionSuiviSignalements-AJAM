@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\StatisticsController;
 use App\Http\Controllers\Admin\SubmissionController;
 use App\Http\Controllers\Admin\UserActivityController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Auth\ApprovalNoticeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SpreadsheetPageController;
@@ -19,10 +18,8 @@ use Illuminate\Support\Facades\Route;
 |
 | Chaque adresse de l'application, le contrôleur qui la sert et les conditions d'accès :
 | - auth : il faut être connecté ;
-| - verified : l'adresse e-mail doit être vérifiée ;
-| - approved : le compte doit avoir été validé par un administrateur ;
 | - can:access-admin : réservé aux administrateurs.
-| Les routes de connexion, d'inscription et de mot de passe sont dans routes/auth.php.
+| Les routes de connexion, de déconnexion et de mot de passe sont dans routes/auth.php.
 |
 | @author Hamza SRAIDI
 */
@@ -33,8 +30,8 @@ Route::redirect('/', '/login');
 // Changement de langue (fr ou ar), mémorisé dans la session.
 Route::get('/locale/{locale}', LocaleController::class)->name('locale.switch');
 
-// Pages des utilisateurs connectés, vérifiés et validés.
-Route::middleware(['auth', 'verified', 'approved'])->group(function () {
+// Pages des utilisateurs connectés.
+Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [SpreadsheetPageController::class, 'index'])->name('dashboard');
 
     // Tableaux annuels de l'utilisateur : création, ouverture par année, renommage, suppression.
@@ -58,13 +55,9 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
         Route::get('/activity', UserActivityController::class)->name('activity');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
-        Route::patch('/users/{user}/approve', [UserController::class, 'approve'])->name('users.approve');
     });
-});
 
-// Pages accessibles dès la connexion, même avant validation du compte : message d'attente et profil.
-Route::middleware('auth')->group(function () {
-    Route::get('/approval-pending', ApprovalNoticeController::class)->name('approval.notice');
+    // Profil : nom, adresse e-mail et mot de passe.
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });

@@ -45,6 +45,10 @@ class LoginRequest extends FormRequest
     /**
      * Vérifie les identifiants. Un échec compte un essai de plus ; un succès remet le compteur à zéro.
      *
+     * Point de branchement du LDAP : c'est le seul endroit où l'e-mail et le mot de passe sont vérifiés.
+     * Aujourd'hui Auth::attempt() les compare à la table users ; avec le LDAP, il suffira de remplacer cet
+     * appel (ou de configurer un autre fournisseur dans config/auth.php) sans toucher au reste de l'application.
+     *
      * @throws ValidationException
      */
     public function authenticate(): void

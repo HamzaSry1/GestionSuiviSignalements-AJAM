@@ -16,7 +16,6 @@ use Illuminate\Notifications\Notifiable;
  * Compte utilisateur : un agent d'une chambre ou d'une cour régionale, ou un administrateur.
  *
  * - is_admin : donne accès à toute l'administration (statistiques, soumissions, utilisateurs, journal des utilisateurs).
- * - approved_at : date de validation par un administrateur ; tant qu'elle est vide, le compte attend.
  * - organization_unit_id : la chambre ou la cour à laquelle l'utilisateur est rattaché.
  * Le mot de passe et le jeton « se souvenir de moi » ne sont jamais renvoyés en JSON (#[Hidden]).
  *
@@ -78,18 +77,8 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
-            'approved_at' => 'datetime',
         ];
-    }
-
-    /**
-     * Le compte peut-il utiliser l'application ? Toujours pour un administrateur, sinon une fois validé.
-     */
-    public function isApproved(): bool
-    {
-        return $this->is_admin || $this->approved_at !== null;
     }
 }

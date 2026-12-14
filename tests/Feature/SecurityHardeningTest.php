@@ -2,13 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Models\OrganizationUnit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Tests : Protections de sécurité : validation des comptes, réinitialisation discrète, limite d'essais par adresse IP, en-têtes HTTP et mots de passe robustes.
+ * Tests : Protections de sécurité : connexion simple sans inscription publique, limite d'essais par adresse IP, en-têtes HTTP et mots de passe robustes.
  *
  * @author Hamza SRAIDI
  */
@@ -16,40 +15,19 @@ class SecurityHardeningTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_new_accounts_wait_for_an_administrator_approval(): void
+    public function test_only_the_login_screen_is_offered(): void
     {
-        $this->post('/register', [
-            'name' => 'Salma',
-            'email' => 'salma@example.com',
-            'password' => 'Secret-Pass1',
-            'password_confirmation' => 'Secret-Pass1',
-            'organization_unit_id' => OrganizationUnit::factory()->create()->id,
-        ]);
-        $user = User::query()->where('email', 'salma@example.com')->sole();
-        $this->assertNull($user->approved_at);
+        $this->get('/login')->assertOk()->assertDontSee('/register')->assertDontSee('/forgot-password');
 
-        $this->actingAs($user)->get('/dashboard')->assertRedirect(route('approval.notice'));
-        $this->actingAs($user)->get('/approval-pending')->assertOk()->assertSee('Compte en attente de validation');
-        $this->actingAs($user)->getJson('/api/v1/spreadsheets')->assertForbidden();
-
-        $this->actingAs(User::factory()->create())->patch("/admin/users/{$user->id}/approve")->assertForbidden();
-        $this->actingAs(User::factory()->admin()->create())
-            ->get('/admin/users')->assertSee('En attente de validation : 1');
-        $this->actingAs(User::factory()->admin()->create())
-            ->patch("/admin/users/{$user->id}/approve")->assertSessionHas('status');
-
-        $this->assertNotNull($user->fresh()->approved_at);
-        $this->actingAs($user->fresh())->get('/dashboard')->assertOk();
+        foreach (['/register', '/forgot-password', '/verify-email', '/confirm-password', '/approval-pending'] as $removed) {
+            $this->get($removed)->assertNotFound();
+        }
+        $this->post('/register', ['email' => 'salma@example.com'])->assertNotFound();
     }
 
-    public function test_password_reset_does_not_reveal_whether_an_account_exists(): void
+    public function test_a_new_user_can_work_straight_away(): void
     {
-        $user = User::factory()->create();
-
-        $known = $this->post('/forgot-password', ['email' => $user->email])->assertSessionHasNoErrors();
-        $unknown = $this->post('/forgot-password', ['email' => 'nobody@example.com'])->assertSessionHasNoErrors();
-
-        $this->assertSame($known->getSession()->get('status'), $unknown->getSession()->get('status'));
+        $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk();
     }
 
     public function test_login_is_limited_per_ip_address_whatever_the_email(): void
@@ -76,12 +54,13 @@ class SecurityHardeningTest extends TestCase
 
     public function test_weak_passwords_are_refused(): void
     {
-        $this->post('/register', [
-            'name' => 'Salma',
-            'email' => 'salma@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-            'organization_unit_id' => OrganizationUnit::factory()->create()->id,
-        ])->assertSessionHasErrors('password');
+        $this->actingAs(User::factory()->create())
+            ->from('/profile')
+            ->put('/password', [
+                'current_password' => 'password',
+                'password' => 'password',
+                'password_confirmation' => 'password',
+            ])
+            ->assertSessionHasErrorsIn('updatePassword', 'password');
     }
 }
