@@ -74,12 +74,6 @@ class AppServiceProvider extends ServiceProvider
         // En plus des 5 essais par adresse e-mail de LoginRequest : 20 essais par minute et par adresse IP, quel que soit l'e-mail.
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(20)->by($request->ip()));
 
-        // Formulaires d'inscription et de réinitialisation du mot de passe.
-        RateLimiter::for('auth-forms', fn (Request $request): array => [
-            Limit::perMinute(5)->by($request->ip()),
-            Limit::perHour(30)->by($request->ip()),
-        ]);
-
         // API utilisée par les pages (enregistrement automatique au plus toutes les 1,5 s) : par compte, ou par adresse IP avant connexion.
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
     }

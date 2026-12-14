@@ -6,7 +6,7 @@ use Illuminate\View\Component;
 use Illuminate\View\View;
 
 /**
- * Gabarit des pages accessibles sans être connecté (connexion, inscription, mot de passe),
+ * Gabarit des pages accessibles sans être connecté (la page de connexion),
  * utilisé avec la balise <x-guest-layout>. Le HTML est dans resources/views/layouts/guest.blade.php.
  *
  * @author Hamza SRAIDI
